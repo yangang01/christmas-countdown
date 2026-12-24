@@ -412,8 +412,8 @@ function drawSky() {
     if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
     if (f.x > W + 12) f.x = -12;
     if (f.x < -12) f.x = W + 12;
-    const parallaxX = smoothTiltX * (f.layer + 1) * 10;
-    const parallaxY = smoothTiltY * (f.layer + 1) * 6;
+    const parallaxX = smoothTiltX * (f.layer + 1) * 24;
+    const parallaxY = smoothTiltY * (f.layer + 1) * 14;
     skyCtx.beginPath();
     skyCtx.arc(f.x + parallaxX, f.y + parallaxY, f.r * (1 + snowStorm * 0.25), 0, Math.PI * 2);
     skyCtx.fillStyle = snowStorm > 0.25 && f.layer === 2
@@ -517,7 +517,7 @@ function drawTree() {
   const treeH = tH * 0.68;
   const floorY = topY + treeH;
   const maxRadius = Math.min(tW * 0.39, treeH * 0.46);
-  const spin = treeTime + treeRotBias + smoothTiltX * 0.45;
+  const spin = treeTime + treeRotBias + smoothTiltX * 0.85;
 
   // Snow floor mirror glow
   const floorGlow = treeCtx.createRadialGradient(cx, floorY + 6, 8, cx, floorY + 12, maxRadius * 1.25);
@@ -613,100 +613,139 @@ treeCanvas.addEventListener("click", (e) => {
   wishTimer = setTimeout(() => floatingWish.classList.remove("show"), 2600);
 });
 
-// ===== Scene 3: Warm Amber Wax-Seal Letter (Horizontal Tear-to-Open + Tap Fallback) =====
+// ===== Scene 3: Warm Amber Wax-Seal Letter (Elastic Tear + 2-Stage Flip-then-Rise) =====
 const envelope = document.getElementById("envelope");
 const letterBody = document.getElementById("letterBody");
 const envelopeTip = document.getElementById("envelopeTip");
 const waxSeal = document.getElementById("waxSeal");
 const tearFill = document.getElementById("tearFill");
 let letterOpened = false;
+let openingInProgress = false;
+let typeTimer = null;
 
 function typeLetter(text) {
+  clearTimeout(typeTimer);
   letterBody.textContent = "";
   let i = 0;
   function next() {
+    if (!letterOpened) return;
     if (i < text.length) {
       letterBody.textContent += text[i];
       i++;
-      setTimeout(next, text[i - 1] === "\n" ? 200 : 44);
+      typeTimer = setTimeout(next, text[i - 1] === "\n" ? 190 : 42);
     }
   }
   next();
 }
 
 function openEnvelopeNow() {
-  if (letterOpened) return;
+  if (letterOpened || openingInProgress) return;
+  openingInProgress = true;
+  letterOpened = true;
   musicBox.start();
   navigator.vibrate?.([18, 25, 42]);
-  envelope.classList.add("open");
-  letterOpened = true;
-  envelopeTip.textContent = "已启封 · 慢慢读";
-  tearFill.style.width = "100%";
+
+  // Stage 1: Dissolve seal & flip top flap open in 3D
+  waxSeal.classList.remove("dragging");
   waxSeal.style.transform = "";
-  typeLetter(CHRISTMAS_CONFIG.letterLines.join("\n"));
-  launchFireworkBurst(1);
+  tearFill.style.width = "100%";
+  envelope.classList.add("flap-open");
+  envelopeTip.textContent = "火漆已启 · 信笺展开中";
+
+  // Stage 2: After flap finishes flipping, glide the cream letter sheet upward
+  setTimeout(() => {
+    if (!letterOpened) return;
+    envelope.classList.add("letter-out");
+    envelopeTip.textContent = "慢慢读，写给 UU 的";
+    launchFireworkBurst(1);
+    setTimeout(() => {
+      typeLetter(CHRISTMAS_CONFIG.letterLines.join("\n"));
+      openingInProgress = false;
+    }, 360);
+  }, 520);
 }
 
-function toggleEnvelope() {
-  if (!letterOpened) {
-    openEnvelopeNow();
-  } else {
-    envelope.classList.remove("open");
-    letterOpened = false;
+function closeEnvelope() {
+  if (!letterOpened || openingInProgress) return;
+  clearTimeout(typeTimer);
+  letterOpened = false;
+  envelope.classList.remove("letter-out");
+  setTimeout(() => {
+    envelope.classList.remove("flap-open");
     tearFill.style.width = "0%";
     waxSeal.style.transform = "";
-    envelopeTip.textContent = "按住火漆向右滑动拆封（或轻点）";
-  }
+    envelopeTip.textContent = "按住火漆向右滑开封口 · 也可轻点启封";
+  }, 420);
 }
 
-// Horizontal tear gesture on the wax seal
+// Horizontal tear gesture on the wax seal with crisp elastic snap-back
 let tearStartX = null;
 let tearMoved = false;
+
 waxSeal.addEventListener("pointerdown", (e) => {
-  if (letterOpened) return;
+  if (letterOpened || openingInProgress) return;
   e.stopPropagation();
   tearStartX = e.clientX;
   tearMoved = false;
+  waxSeal.classList.add("dragging");
   waxSeal.setPointerCapture?.(e.pointerId);
 });
 
 waxSeal.addEventListener("pointermove", (e) => {
-  if (tearStartX === null || letterOpened) return;
+  if (tearStartX === null || letterOpened || openingInProgress) return;
   e.stopPropagation();
   const dx = Math.max(0, Math.min(130, e.clientX - tearStartX));
-  if (dx > 6) tearMoved = true;
+  if (dx > 8) tearMoved = true;
   const ratio = dx / 130;
   waxSeal.style.transform = `translateX(calc(-50% + ${dx}px)) scale(${1 - ratio * 0.14})`;
   tearFill.style.width = `${Math.min(100, ratio * 100)}%`;
-  envelopeTip.textContent = ratio > 0.55 ? "松手启封 ✨" : "继续向右滑动拆封";
-  if (ratio >= 0.72) {
+  envelopeTip.textContent = ratio >= 0.62 ? "松手即可翻开信封" : `向右滑开封口 · ${Math.round(ratio * 100)}%`;
+  if (ratio >= 0.82) {
     tearStartX = null;
     openEnvelopeNow();
   }
 });
 
-waxSeal.addEventListener("pointerup", (e) => {
+function handleTearRelease(e) {
   if (tearStartX === null) return;
   e.stopPropagation();
   const dx = Math.max(0, e.clientX - tearStartX);
   tearStartX = null;
-  if (!letterOpened) {
-    if (dx > 72 || !tearMoved) {
+  waxSeal.classList.remove("dragging");
+
+  if (!letterOpened && !openingInProgress) {
+    if (dx >= 78 || !tearMoved) {
       openEnvelopeNow();
     } else {
+      // Partial swipe: elastically snap back without changing opened state
       waxSeal.style.transform = "";
       tearFill.style.width = "0%";
-      envelopeTip.textContent = "按住火漆向右滑动拆封（或轻点）";
+      envelopeTip.textContent = "按住火漆向右滑开封口 · 也可轻点启封";
     }
+  }
+}
+
+waxSeal.addEventListener("pointerup", handleTearRelease);
+waxSeal.addEventListener("pointercancel", () => {
+  tearStartX = null;
+  waxSeal.classList.remove("dragging");
+  if (!letterOpened) {
+    waxSeal.style.transform = "";
+    tearFill.style.width = "0%";
+    envelopeTip.textContent = "按住火漆向右滑开封口 · 也可轻点启封";
   }
 });
 
 envelope.addEventListener("click", (e) => {
   if (e.target.closest("#waxSeal")) return;
-  toggleEnvelope();
+  if (letterOpened) closeEnvelope();
+  else openEnvelopeNow();
 });
 envelope.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") toggleEnvelope();
+  if (e.key === "Enter" || e.key === " ") {
+    if (letterOpened) closeEnvelope();
+    else openEnvelopeNow();
+  }
 });
 
 // ===== Scene 4: Editorial Flip Cards =====
@@ -800,7 +839,7 @@ saveTicketBtn.addEventListener("click", () => {
 
   ctx.fillStyle = "#faecd0";
   ctx.font = "400 32px Georgia, serif";
-  const wish = ticketWishText.textContent || "愿你永远自由明朗，也愿我的以后，一直有你。";
+  const wish = ticketWishText.textContent || "愿这个冬天漫长而温暖，往后的雪，我们一起看。";
   wrapText(ctx, wish, 78, 370, 800, 48);
 
   ctx.strokeStyle = "rgba(230, 198, 135, 0.28)";
@@ -866,30 +905,33 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
     canvas.width = fW;
     canvas.height = fH;
 
-    // Soft winter mist gradient
+    // Truly opaque thick winter frost so underlying text stays hidden until wiped!
     const g = ctx.createLinearGradient(0, 0, fW, fH);
-    g.addColorStop(0, "rgba(214, 224, 222, 0.86)");
-    g.addColorStop(0.5, "rgba(182, 198, 195, 0.84)");
-    g.addColorStop(1, "rgba(154, 174, 172, 0.88)");
+    g.addColorStop(0, "rgba(222, 232, 229, 0.99)");
+    g.addColorStop(0.5, "rgba(196, 211, 208, 0.985)");
+    g.addColorStop(1, "rgba(170, 190, 187, 0.99)");
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, fW, fH);
 
-    // Subtle frosty window bokeh droplets
-    for (let i = 0; i < 95; i++) {
-      const rx = Math.random() * fW;
-      const ry = Math.random() * fH;
-      const rr = 6 + Math.random() * 28;
+    // Subtle warm backlit bokeh blobs behind thick frost
+    for (let i = 0; i < 18; i++) {
+      const bx = Math.random() * fW;
+      const by = Math.random() * fH;
+      const br = 45 + Math.random() * 85;
+      const bg = ctx.createRadialGradient(bx, by, 4, bx, by, br);
+      bg.addColorStop(0, i % 3 === 0 ? "rgba(255, 240, 204, 0.24)" : "rgba(255, 255, 255, 0.22)");
+      bg.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.06 + Math.random() * 0.14})`;
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Fine condensation sparkles
-    for (let i = 0; i < 160; i++) {
-      ctx.fillStyle = `rgba(255, 252, 244, ${0.18 + Math.random() * 0.3})`;
-      ctx.fillRect(Math.random() * fW, Math.random() * fH, 1.5, 1.5);
+    // Fine frozen crystal speckles
+    for (let i = 0; i < 240; i++) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.28 + Math.random() * 0.42})`;
+      ctx.fillRect(Math.random() * fW, Math.random() * fH, 1.6, 1.6);
     }
   }
 
@@ -973,12 +1015,25 @@ let lastShakeTime = 0;
 let toastTimer = null;
 
 function applyTicketTilt(nx, ny) {
-  if (!ticketCard) return;
-  const rx = (-ny * 7).toFixed(2);
-  const ry = (nx * 9).toFixed(2);
-  ticketCard.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-  ticketCard.style.setProperty("--sheen-x", `${50 + nx * 42}%`);
-  ticketCard.style.setProperty("--sheen-y", `${42 + ny * 38}%`);
+  if (ticketCard) {
+    const rx = (-ny * 10).toFixed(2);
+    const ry = (nx * 13).toFixed(2);
+    ticketCard.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    ticketCard.style.setProperty("--sheen-x", `${50 + nx * 46}%`);
+    ticketCard.style.setProperty("--sheen-y", `${42 + ny * 40}%`);
+  }
+  const hero = document.querySelector(".hero-stage");
+  if (hero) {
+    hero.style.transform = `translate3d(${(-nx * 10).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
+  }
+  const monument = document.querySelector(".monument-clock");
+  if (monument) {
+    monument.style.transform = `translate3d(${(nx * 9).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 0)`;
+  }
+  const beam = document.querySelector(".moonbeam");
+  if (beam) {
+    beam.style.transform = `rotate(${(-18 + nx * 4).toFixed(1)}deg) translateX(${(nx * 24).toFixed(1)}px)`;
+  }
 }
 
 function triggerSnowGlobe() {
