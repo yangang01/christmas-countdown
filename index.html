@@ -3,42 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#061311" />
+  <meta name="theme-color" content="#040c0a" />
   <title>Christmas Eve 2026 · Y &amp; U</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body>
-  <!-- Fullscreen Depth Canvas: Stars, Shooting Stars, 3-Layer Snow, Golden Embers & Fireworks -->
+<body data-scene="0">
+  <!-- Per-Scene Ambient Lighting Theater Layers -->
+  <div class="ambient-layer" aria-hidden="true"></div>
+  <div class="moonbeam" aria-hidden="true"></div>
+
+  <!-- Fullscreen Depth Canvas: Stars, Shooting Stars, 3-Layer Snow, Golden Embers -->
   <canvas id="skyCanvas" aria-hidden="true"></canvas>
 
-  <!-- Subtle Film Grain & Warm Vignette Overlay -->
+  <!-- Subtle Film Grain & Vignette -->
   <div class="film-grain" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
-  <!-- Minimalist Top Champagne Fairy Lights -->
-  <div class="fairy-garland" aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span><span></span>
-  </div>
-
-  <!-- Editorial Header Bar -->
+  <!-- Editorial Top Bar -->
   <header class="top-bar">
     <div class="brand-mark">
-      <span class="brand-monogram">Y &amp; U</span>
+      <span class="brand-monogram">Y <em>&amp;</em> U</span>
       <span class="brand-sep"></span>
-      <span class="brand-year" id="headerOccasion">DEC · 2026</span>
+      <span class="brand-year" id="headerOccasion">DEC 24 · 2026</span>
     </div>
     <button id="musicBtn" class="music-btn" type="button" aria-label="切换八音盒音乐">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 18V5l12-2v13"/>
         <circle cx="6" cy="18" r="3"/>
         <circle cx="18" cy="16" r="3"/>
       </svg>
-      <span class="music-label">OFF</span>
+      <span class="music-label">SOUND</span>
     </button>
   </header>
 
-  <!-- Vertical Chapter Rail -->
+  <!-- Hairline Chapter Rail -->
   <nav class="chapter-rail" aria-label="章节进度">
     <button class="rail-dot active" data-step="0" aria-label="序幕"></button>
     <button class="rail-dot" data-step="1" aria-label="星树"></button>
@@ -49,141 +47,130 @@
   </nav>
 
   <main id="app" class="app">
-    <!-- Scene 0: Hold-to-Light Opening Ritual -->
+    <!-- Scene 0: Silent Snow Theater Opening -->
     <section class="scene active" data-scene="0">
-      <div class="hero-wrap">
-        <p class="eyebrow" id="coverEyebrow">NO. 2026 · CHRISTMAS EVE</p>
+      <div class="hero-stage">
+        <p class="eyebrow" id="coverEyebrow">CHRISTMAS EVE · 2026</p>
         <h1 class="display-title">Merry<br /><em>Christmas</em></h1>
+        <div class="hairline-rule"></div>
         <p class="hero-lead">
-          <span class="gold-text" id="coverTo">致 UU</span><br />
-          这一场冬夜的雪与星光，<br />
-          只为你一个人点亮。
+          冬夜很长，但这一刻的雪，<br />
+          只落向 <span class="gold-ink" id="coverTo">UU</span>。
         </p>
 
-        <div class="live-ticker" aria-live="off">
-          <span class="ticker-dot"></span>
-          <span id="coverLiveText">喜欢 UU 的第 0 天 · 00:00:00</span>
-        </div>
-
-        <!-- Hold-to-Light Star Ritual Button -->
         <button id="holdBtn" class="hold-star-btn" type="button" aria-label="长按点亮顶星">
-          <svg class="hold-progress-ring" viewBox="0 0 112 112" aria-hidden="true">
-            <circle class="ring-track" cx="56" cy="56" r="50" />
-            <circle class="ring-fill" id="ringFill" cx="56" cy="56" r="50" />
+          <svg class="hold-progress-ring" viewBox="0 0 116 116" aria-hidden="true">
+            <circle class="ring-track" cx="58" cy="58" r="52" />
+            <circle class="ring-fill" id="ringFill" cx="58" cy="58" r="52" />
           </svg>
           <span class="hold-core">
             <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 1.8l2.55 6.95L21.5 11.3l-6.95 2.55L12 20.8l-2.55-6.95L2.5 11.3l6.95-2.55L12 1.8z"/>
+              <path d="M12 1.6l2.4 7.1L21.5 11l-7.1 2.4L12 20.5l-2.4-7.1L2.5 11l7.1-2.4L12 1.6z"/>
             </svg>
           </span>
         </button>
-        <p class="hold-caption" id="holdCaption">长按点亮圣诞顶星 · 开启音乐与冬夜</p>
-        <button class="subtle-skip" id="quickEnterBtn" type="button">轻点直接进入</button>
+
+        <p class="hold-caption" id="holdCaption">长按点亮今夜的第一颗星</p>
+        <p class="cover-live-meta" id="coverLiveText">DAY 000 · 00:00:00</p>
+        <button class="subtle-enter" id="quickEnterBtn" type="button">直接入场</button>
       </div>
     </section>
 
-    <!-- Scene 1: Interactive 3D Particle Christmas Tree -->
+    <!-- Scene 1: Hero-Scale 900+ Particle Starlight Tree with Mirror Reflection -->
     <section class="scene" data-scene="1">
-      <div class="scene-head">
+      <div class="scene-head overlay-head">
         <p class="eyebrow">01 · STARLIGHT TREE</p>
-        <h2 class="serif-title">这棵树只为你亮着</h2>
+        <h2 class="serif-title">这一束光，只为你亮着</h2>
       </div>
 
       <div class="tree-stage">
-        <canvas id="treeCanvas" width="320" height="390"></canvas>
+        <canvas id="treeCanvas"></canvas>
         <div id="floatingWish" class="floating-wish" aria-live="polite"></div>
       </div>
 
-      <div class="scene-foot">
-        <p class="soft-caption" id="treeTapHint">轻点树身星光，收集三句圣诞祝愿（<span id="tapCount">0</span>/3）</p>
-        <button class="editorial-btn next-btn" data-next="2" type="button">
-          <span>步入星轨时间线</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <div class="scene-foot overlay-foot">
+        <p class="soft-caption" id="treeTapHint">轻点或轻滑星树 · 点亮祝愿（<span id="tapCount">0</span>/3）</p>
+        <button class="text-cta next-btn" data-next="2" type="button">
+          <span>步入星轨</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </div>
     </section>
 
-    <!-- Scene 2: Live Ticking Y & U Christmas Starlight Timeline -->
+    <!-- Scene 2: Borderless Monumental Floating Timeline -->
     <section class="scene" data-scene="2">
       <div class="scene-head">
         <p class="eyebrow">02 · 2025.11.13 — ∞</p>
-        <h2 class="serif-title">时间一直往前，从未停下</h2>
+        <h2 class="serif-title poetic-sub">世界都在倒数圣诞，<br />我只在数遇见你的第几天。</h2>
       </div>
 
-      <div class="chrono-card">
-        <p class="chrono-label">喜欢 UU 已经走过</p>
-        <div class="chrono-grid" aria-live="off">
-          <div class="chrono-cell"><span id="elDays">000</span><small>DAYS</small></div>
-          <div class="chrono-cell"><span id="elHours">00</span><small>HRS</small></div>
-          <div class="chrono-cell"><span id="elMinutes">00</span><small>MIN</small></div>
-          <div class="chrono-cell"><span id="elSeconds">00</span><small>SEC</small></div>
+      <div class="monument-clock" aria-live="off">
+        <div class="monument-num-row">
+          <span class="monument-num" id="elDays">406</span>
+          <span class="monument-unit">DAYS</span>
         </div>
-        <div class="chrono-divider"></div>
-        <p class="xmas-status" id="xmasLiveLine">正在同步圣诞星光…</p>
+        <p class="monument-hms">
+          <span id="elHours">00</span> : <span id="elMinutes">00</span> : <span id="elSeconds">00</span>
+        </p>
+        <p class="xmas-status" id="xmasLiveLine">正在同步圣诞时刻…</p>
       </div>
 
-      <ol class="star-timeline">
-        <li class="tl-node">
-          <span class="tl-marker ruby"></span>
-          <div class="tl-body">
-            <div class="tl-meta">
+      <ol class="constellation-list">
+        <li class="c-node">
+          <span class="c-dot ruby"></span>
+          <div class="c-text">
+            <div class="c-meta">
               <time>2025 · 11 · 13</time>
-              <span class="tl-count" id="tlCount0">第 0 天</span>
+              <span class="c-count" id="tlCount0">第 0 天</span>
             </div>
-            <h3>心动的开始</h3>
-            <p>故事从这一天落笔，冬季的雪也开始有了期待。</p>
+            <p class="c-line">那天雪还没落，心里已经先有了季节。</p>
           </div>
         </li>
-        <li class="tl-node">
-          <span class="tl-marker gold"></span>
-          <div class="tl-body">
-            <div class="tl-meta">
+        <li class="c-node">
+          <span class="c-dot gold"></span>
+          <div class="c-text">
+            <div class="c-meta">
               <time>2026 · 05 · 01</time>
-              <span class="tl-count" id="tlCount1">第 0 天</span>
+              <span class="c-count" id="tlCount1">第 0 天</span>
             </div>
-            <h3>春风里的回应</h3>
-            <p>所有轻轻递出的想念，都在这一天亮起了暖光。</p>
+            <p class="c-line">后来所有普通的风，都有了你的名字。</p>
           </div>
         </li>
-        <li class="tl-node">
-          <span class="tl-marker pine"></span>
-          <div class="tl-body">
-            <div class="tl-meta">
+        <li class="c-node">
+          <span class="c-dot pine"></span>
+          <div class="c-text">
+            <div class="c-meta">
               <time>2026 · 05 · 23</time>
-              <span class="tl-count" id="tlCount2">第 0 天</span>
+              <span class="c-count" id="tlCount2">第 0 天</span>
             </div>
-            <h3>正式出发的日子</h3>
-            <p>把喜欢说出口，也把往后的四季都交给你。</p>
+            <p class="c-line">不再只是悄悄喜欢，是认真走向你。</p>
           </div>
         </li>
-        <li class="tl-node current">
-          <span class="tl-marker star">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2z"/></svg>
-          </span>
-          <div class="tl-body">
-            <div class="tl-meta">
+        <li class="c-node active-node">
+          <span class="c-dot star">✦</span>
+          <div class="c-text">
+            <div class="c-meta">
               <time>2026 · 12 · 25 — ∞</time>
-              <span class="tl-count live">进行中</span>
+              <span class="c-count live">进行中</span>
             </div>
-            <h3>一起走进这个圣诞夜</h3>
-            <p>节日会更迭，但 Y &amp; U 的时间不会停下。</p>
+            <p class="c-line">今天圣诞，往后都算我们。</p>
           </div>
         </li>
       </ol>
 
       <div class="scene-foot compact">
-        <button class="editorial-btn next-btn" data-next="3" type="button">
-          <span>拆开树下的信笺</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <button class="text-cta next-btn" data-next="3" type="button">
+          <span>拆开壁炉旁的信笺</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </div>
     </section>
 
-    <!-- Scene 3: Wax Seal Letter Envelope -->
+    <!-- Scene 3: Warm Amber Fireplace Wax-Seal Letter -->
     <section class="scene" data-scene="3">
       <div class="scene-head">
         <p class="eyebrow">03 · CHRISTMAS LETTER</p>
-        <h2 class="serif-title">写给你的冬夜悄悄话</h2>
+        <h2 class="serif-title">留给今夜的一封信</h2>
       </div>
 
       <div class="envelope-stage">
@@ -193,7 +180,7 @@
             <div class="letter-inner">
               <p class="letter-salutation" id="letterTo">UU：</p>
               <div class="letter-body" id="letterBody"></div>
-              <p class="letter-sign" id="letterFrom">YG</p>
+              <p class="letter-sign" id="letterFrom">—— YG</p>
               <p class="letter-date" id="letterDate">2026年12月24日 · 平安夜</p>
             </div>
           </div>
@@ -203,104 +190,89 @@
             <span>Y&amp;U</span>
           </div>
         </div>
-        <p class="envelope-tip" id="envelopeTip">轻点绯红火漆印，拆开这封信</p>
+        <p class="envelope-tip" id="envelopeTip">轻点绯红火漆印，启封读信</p>
       </div>
 
       <div class="scene-foot compact">
-        <button class="editorial-btn next-btn" data-next="4" type="button">
+        <button class="text-cta next-btn" data-next="4" type="button">
           <span>翻阅三枚祝愿</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </div>
     </section>
 
-    <!-- Scene 4: Three Fine-Line SVG Flip Cards -->
+    <!-- Scene 4: Editorial Minimalist Blessing Cards -->
     <section class="scene" data-scene="4">
       <div class="scene-head">
         <p class="eyebrow">04 · THREE BLESSINGS</p>
-        <h2 class="serif-title">留给这个冬天的三份心意</h2>
+        <h2 class="serif-title">这个冬天，愿你如此</h2>
       </div>
 
       <div class="cards-stack">
-        <div class="flip-card" role="button" tabindex="0" aria-label="翻开第一份祝愿">
+        <div class="flip-card" role="button" tabindex="0" aria-label="翻开第一枚祝愿">
           <div class="flip-inner">
             <div class="flip-face flip-front">
-              <div class="svg-badge">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2c2.5 3.5 5 5.8 5 9a5 5 0 1 1-10 0c0-3.2 2.5-5.5 5-9z"/>
-                  <path d="M9.5 14a2.5 2.5 0 0 0 5 0"/>
-                </svg>
-              </div>
+              <span class="card-index">I</span>
               <div class="card-meta">
-                <span class="card-roman">I · WARMTH</span>
-                <span class="card-label">第一份 · 暖意</span>
+                <span class="card-roman">WARMTH</span>
+                <span class="card-label">始终有暖意</span>
               </div>
-              <span class="card-cue">翻开</span>
+              <span class="card-cue">启</span>
             </div>
             <div class="flip-face flip-back">
               <span class="back-tag">I · WARMTH</span>
-              <p>愿你这个冬天手脚一直暖暖的，风再大，也有热乎乎的奶茶和好心情在等你。</p>
+              <p>愿冷风掠过时，总有热茶、大衣和恰到好处的拥抱在等你。</p>
             </div>
           </div>
         </div>
 
-        <div class="flip-card" role="button" tabindex="0" aria-label="翻开第二份祝愿">
+        <div class="flip-card" role="button" tabindex="0" aria-label="翻开第二枚祝愿">
           <div class="flip-inner">
             <div class="flip-face flip-front">
-              <div class="svg-badge">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
-                  <circle cx="12" cy="12" r="2.2"/>
-                </svg>
-              </div>
+              <span class="card-index">II</span>
               <div class="card-meta">
-                <span class="card-roman">II · SERENDIPITY</span>
-                <span class="card-label">第二份 · 幸运</span>
+                <span class="card-roman">FREEDOM</span>
+                <span class="card-label">永远明朗自由</span>
               </div>
-              <span class="card-cue">翻开</span>
+              <span class="card-cue">启</span>
             </div>
             <div class="flip-face flip-back">
-              <span class="back-tag">II · SERENDIPITY</span>
-              <p>愿你每天都能遇到微小的惊喜，睡得安稳，笑得自由，所有的期待都有回应。</p>
+              <span class="back-tag">II · FREEDOM</span>
+              <p>愿你睡得安稳，笑得毫无顾忌，所有的奔赴都不必将就。</p>
             </div>
           </div>
         </div>
 
-        <div class="flip-card" role="button" tabindex="0" aria-label="翻开第三份祝愿">
+        <div class="flip-card" role="button" tabindex="0" aria-label="翻开第三枚祝愿">
           <div class="flip-inner">
             <div class="flip-face flip-front">
-              <div class="svg-badge">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/>
-                  <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
-                </svg>
-              </div>
+              <span class="card-index">III</span>
               <div class="card-meta">
-                <span class="card-roman">III · ALWAYS</span>
-                <span class="card-label">第三份 · 陪伴</span>
+                <span class="card-roman">ALWAYS</span>
+                <span class="card-label">往后都有我们</span>
               </div>
-              <span class="card-cue">翻开</span>
+              <span class="card-cue">启</span>
             </div>
             <div class="flip-face flip-back">
               <span class="back-tag">III · ALWAYS</span>
-              <p>往后的平安夜、跨年和每一个再普通不过的黄昏，YG 都想陪你一起度过。</p>
+              <p>2026 年的最后一个冬天交给你了，往后的每一个冬天，也请继续指教。</p>
             </div>
           </div>
         </div>
       </div>
 
       <div class="scene-foot">
-        <button class="editorial-btn next-btn" data-next="5" type="button">
-          <span>生成圣诞纪念票根</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <button class="text-cta next-btn" data-next="5" type="button">
+          <span>领取今夜纪念票根</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </div>
     </section>
 
-    <!-- Scene 5: Wish & Downloadable Keepsake Ticket -->
+    <!-- Scene 5: Velvet Crimson × Foil-Gold Shimmer Keepsake Ticket -->
     <section class="scene" data-scene="5">
       <div class="scene-head">
-        <p class="eyebrow">05 · KEEPSAKE TICKET</p>
+        <p class="eyebrow">05 · COLLECTOR'S TICKET</p>
         <h2 class="serif-title">封存你的 2026 圣诞愿望</h2>
       </div>
 
@@ -311,64 +283,62 @@
             class="wish-input"
             type="text"
             maxlength="36"
-            placeholder="写下今晚最想实现的圣诞愿望…"
+            placeholder="写下一句只留给今晚的愿望…"
           />
-          <button id="sendWishBtn" class="editorial-btn solid small" type="button">
-            <span>封存</span>
-          </button>
+          <button id="sendWishBtn" class="gold-pill-btn small" type="button">封存</button>
         </div>
 
-        <!-- Luxury Boarding-Pass Style Christmas Keepsake Ticket -->
         <article class="ticket-card" id="ticketCard">
-          <div class="ticket-top">
-            <div>
-              <p class="ticket-eyebrow">CHRISTMAS EVE · ADMIT TWO</p>
-              <h3 class="ticket-brand">Y <em>&amp;</em> U</h3>
+          <div class="ticket-sheen" aria-hidden="true"></div>
+          <div class="ticket-frame">
+            <div class="ticket-top">
+              <div>
+                <p class="ticket-eyebrow">CHRISTMAS EVE · ADMIT TWO</p>
+                <h3 class="ticket-brand">Y <em>&amp;</em> U</h3>
+              </div>
+              <div class="ticket-stamp">
+                <span>EDITION</span>
+                <strong>2026·1224</strong>
+              </div>
             </div>
-            <div class="ticket-stamp">
-              <span>NO.</span>
-              <strong>2026·1224</strong>
-            </div>
-          </div>
 
-          <div class="ticket-perf">
-            <i></i><span></span><i></i>
-          </div>
+            <div class="ticket-perf"><span></span></div>
 
-          <div class="ticket-mid">
-            <p class="ticket-label">WISH SEALED TONIGHT</p>
-            <p class="ticket-wish" id="ticketWishText">愿我们平安喜乐，岁岁年年都相逢。</p>
-          </div>
+            <div class="ticket-mid">
+              <p class="ticket-label">SEALED TONIGHT</p>
+              <p class="ticket-wish" id="ticketWishText">愿你永远自由明朗，也愿我的以后，一直有你。</p>
+            </div>
 
-          <div class="ticket-bottom">
-            <div>
-              <span class="tk-k">SINCE</span>
-              <span class="tk-v">2025.11.13</span>
-            </div>
-            <div>
-              <span class="tk-k">ELAPSED</span>
-              <span class="tk-v" id="ticketDays">406 DAYS</span>
-            </div>
-            <div>
-              <span class="tk-k">ISSUED BY</span>
-              <span class="tk-v">YG → UU</span>
+            <div class="ticket-bottom">
+              <div>
+                <span class="tk-k">SINCE</span>
+                <span class="tk-v">2025.11.13</span>
+              </div>
+              <div>
+                <span class="tk-k">ELAPSED</span>
+                <span class="tk-v" id="ticketDays">406 DAYS</span>
+              </div>
+              <div>
+                <span class="tk-k">FOR</span>
+                <span class="tk-v">YG → UU</span>
+              </div>
             </div>
           </div>
         </article>
 
         <div class="ticket-actions">
-          <button id="saveTicketBtn" class="editorial-btn solid" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            <span>保存纪念票根</span>
+          <button id="saveTicketBtn" class="gold-pill-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>保存高清票根</span>
           </button>
-          <button id="fireworkBtn" class="ghost-btn" type="button">再放一场烟花</button>
+          <button id="fireworkBtn" class="ghost-btn" type="button">再放烟花</button>
           <button id="replayBtn" class="ghost-btn" type="button">重回序幕</button>
         </div>
-        <p class="save-hint" id="saveHint">微信内可直接截图留念，浏览器可一键导出高清图</p>
+        <p class="save-hint" id="saveHint">微信内可直接截图留念 · 浏览器支持一键导出 PNG</p>
       </div>
 
       <footer class="footer-note">
-        CRAFTED BY YG FOR UU · CHRISTMAS 2026
+        FOR UU, WITH ALL MY WINTER · YG
       </footer>
     </section>
   </main>

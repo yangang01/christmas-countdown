@@ -1,44 +1,45 @@
 /**
- * 圣诞夜高定版配置区（YG → UU）
- * 保留专属时间线（按本地时间每秒持续往前推进，永不停下）
+ * 圣诞夜电影画册版（YG → UU）
+ * 保留专属时间线节点，按本地时间每秒持续往前推进
  */
 const CHRISTMAS_CONFIG = {
   herName: "UU",
   myName: "YG",
   dateLabel: "2026年12月24日 · 平安夜",
   milestones: [
-    "2025-11-13", // 心动的开始
-    "2026-05-01", // 春风里的回应
-    "2026-05-23"  // 正式出发的日子
+    "2025-11-13", // 那天雪还没落，心里已经先有了季节。
+    "2026-05-01", // 后来所有普通的风，都有了你的名字。
+    "2026-05-23"  // 不再只是悄悄喜欢，是认真走向你。
   ],
   letterLines: [
-    "平安夜的风有点凉，",
-    "但一想到你，这个冬天好像就变得柔软又暖和。",
+    "这一年其实没做什么了不起的事，",
+    "只是把很多本该匆匆走过的日子，",
+    "都过成了想见你的日子。",
     "",
-    "从去年的十一月走到今年的圣诞夜，",
-    "谢谢你把那么多笑容、偏爱和温柔，都带进我的生活里。",
+    "外面在降温，街灯在亮起，",
+    "我不需要圣诞老人再送什么礼物了——",
+    "能把 2026 年的最后一个冬天交给你，就已经很好。",
     "",
-    "圣诞快乐呀，UU。",
-    "愿你永远被爱包围，自由、开心、健康，",
-    "往后的每一个平安夜、跨年和普通日子，",
-    "YG 都想陪你一起，慢慢过。"
+    "圣诞快乐。",
+    "愿你永远自由、明朗，",
+    "也愿我的以后，一直有你。"
   ],
   treeWishes: [
-    "UU，愿你今晚做个甜甜的梦",
-    "你的笑容比圣诞树的星星还亮",
-    "平安夜要平平安安、快快乐乐",
-    "雪花落在肩上，YG 想牵起你的手",
-    "今年最棒的礼物，就是 Y 遇见了 U"
+    "冬夜很长，雪只落向你。",
+    "你的笑容比树顶的星更亮。",
+    "愿你自由、明朗、岁岁平安。",
+    "能把最后一个冬天交给你，就已经很好。",
+    "今天圣诞，往后都算我们。"
   ]
 };
 
-// ===== Apply Personalized Identity =====
-document.getElementById("coverTo").textContent = `致 ${CHRISTMAS_CONFIG.herName}`;
+// ===== Apply Identity =====
+document.getElementById("coverTo").textContent = CHRISTMAS_CONFIG.herName;
 document.getElementById("letterTo").textContent = `${CHRISTMAS_CONFIG.herName}：`;
-document.getElementById("letterFrom").textContent = CHRISTMAS_CONFIG.myName;
+document.getElementById("letterFrom").textContent = `—— ${CHRISTMAS_CONFIG.myName}`;
 document.getElementById("letterDate").textContent = CHRISTMAS_CONFIG.dateLabel;
 
-// ===== Live Ticking Clocks & Christmas Midnight Auto-Transform =====
+// ===== Live Ticking Clocks & Christmas Day Auto-Transform =====
 const pad2 = (n) => String(Math.floor(Math.max(0, n))).padStart(2, "0");
 
 function parseLocalMidnight(dateStr) {
@@ -46,7 +47,7 @@ function parseLocalMidnight(dateStr) {
   return new Date(y, m - 1, d, 0, 0, 0, 0);
 }
 
-let christmasCelebrated = false;
+let christmasBurstDone = false;
 function updateLiveClocks() {
   const now = new Date();
   const start = parseLocalMidnight(CHRISTMAS_CONFIG.milestones[0]);
@@ -56,23 +57,17 @@ function updateLiveClocks() {
   const minutes = Math.floor((totalSec % 3600) / 60);
   const seconds = totalSec % 60;
 
-  // Cover live ticker
   const coverLive = document.getElementById("coverLiveText");
-  if (coverLive) {
-    coverLive.textContent = `喜欢 ${CHRISTMAS_CONFIG.herName} 的第 ${days} 天 · ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
-  }
+  if (coverLive) coverLive.textContent = `DAY ${days} · ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
 
-  // Timeline elapsed clock
   document.getElementById("elDays").textContent = String(days);
   document.getElementById("elHours").textContent = pad2(hours);
   document.getElementById("elMinutes").textContent = pad2(minutes);
   document.getElementById("elSeconds").textContent = pad2(seconds);
 
-  // Ticket elapsed days
   const ticketDays = document.getElementById("ticketDays");
   if (ticketDays) ticketDays.textContent = `${days} DAYS`;
 
-  // Milestones day counts
   CHRISTMAS_CONFIG.milestones.forEach((m, idx) => {
     const el = document.getElementById(`tlCount${idx}`);
     if (!el) return;
@@ -80,7 +75,6 @@ function updateLiveClocks() {
     el.textContent = d >= 0 ? `第 ${d} 天` : `还有 ${Math.abs(d)} 天`;
   });
 
-  // Christmas midnight auto-transform
   const year = now.getFullYear();
   const xmasStart = new Date(year, 11, 25, 0, 0, 0, 0);
   const xmasEnd = new Date(year, 11, 26, 0, 0, 0, 0);
@@ -90,11 +84,11 @@ function updateLiveClocks() {
   const headerOccasion = document.getElementById("headerOccasion");
 
   if (isChristmasDay) {
-    if (xmasLine) xmasLine.textContent = `圣诞快乐 ${CHRISTMAS_CONFIG.herName} · 这是我们正在度过的圣诞节`;
-    if (coverEyebrow) coverEyebrow.textContent = `NO. ${year} · CHRISTMAS DAY`;
-    if (headerOccasion) headerOccasion.textContent = `MERRY · ${year}`;
-    if (!christmasCelebrated) {
-      christmasCelebrated = true;
+    if (xmasLine) xmasLine.textContent = `圣诞快乐 ${CHRISTMAS_CONFIG.herName} · 往后都算我们`;
+    if (coverEyebrow) coverEyebrow.textContent = `CHRISTMAS DAY · ${year}`;
+    if (headerOccasion) headerOccasion.textContent = `DEC 25 · ${year}`;
+    if (!christmasBurstDone) {
+      christmasBurstDone = true;
       launchFireworkBurst(3);
     }
   } else {
@@ -105,14 +99,14 @@ function updateLiveClocks() {
     const cm = Math.floor((diffSec % 3600) / 60);
     const cs = diffSec % 60;
     if (xmasLine) {
-      xmasLine.textContent = `距 ${target.getFullYear()} 圣诞节还有 ${cd} 天 ${pad2(ch)}:${pad2(cm)}:${pad2(cs)}`;
+      xmasLine.textContent = `距 ${target.getFullYear()} 圣诞节 · ${cd} 天 ${pad2(ch)}:${pad2(cm)}:${pad2(cs)}`;
     }
   }
 }
 updateLiveClocks();
 setInterval(updateLiveClocks, 1000);
 
-// ===== Scene Navigation + Vertical Swipe Gestures =====
+// ===== Scene Navigation & Ambient Mood Switch =====
 const scenes = Array.from(document.querySelectorAll(".scene"));
 const railDots = Array.from(document.querySelectorAll(".rail-dot"));
 let currentScene = 0;
@@ -120,8 +114,10 @@ let currentScene = 0;
 function goToScene(index) {
   if (index < 0 || index >= scenes.length || index === currentScene) return;
   currentScene = index;
+  document.body.dataset.scene = String(index);
   scenes.forEach((s, i) => s.classList.toggle("active", i === index));
   railDots.forEach((d, i) => d.classList.toggle("active", i === index));
+  if (index === 1) resizeTreeCanvas();
   if (index === 5) launchFireworkBurst(2);
 }
 
@@ -135,12 +131,10 @@ document.getElementById("app").addEventListener("touchstart", (e) => {
   touchStartY = e.touches[0].clientY;
   touchStartX = e.touches[0].clientX;
 }, { passive: true });
-
 document.getElementById("app").addEventListener("touchend", (e) => {
   const dy = touchStartY - e.changedTouches[0].clientY;
   const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
-  if (dx > 60 || Math.abs(dy) < 62) return;
-  if (currentScene === 0) return; // Keep opening ritual intentional
+  if (dx > 60 || Math.abs(dy) < 62 || currentScene === 0) return;
   if (dy > 62 && currentScene < scenes.length - 1) goToScene(currentScene + 1);
   if (dy < -62 && currentScene > 0) goToScene(currentScene - 1);
 }, { passive: true });
@@ -162,7 +156,7 @@ const musicBox = (() => {
     [493.88, 1], [493.88, 0.5], [523.25, 0.5], [493.88, 0.5], [440.00, 0.5],
     [392.00, 1], [329.63, 1], [293.66, 0.5], [293.66, 0.5],
     [329.63, 1], [440.00, 1], [369.99, 1], [392.00, 2],
-    [0, 0.8]
+    [0, 0.9]
   ];
 
   function playNote(freq, durSec) {
@@ -177,11 +171,11 @@ const musicBox = (() => {
     osc.frequency.setValueAtTime(freq, now);
     osc2.type = "triangle";
     osc2.frequency.setValueAtTime(freq * 2, now);
-    g2.gain.value = 0.22;
+    g2.gain.value = 0.2;
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.085, now + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 1.45);
+    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 1.5);
 
     osc.connect(gain);
     osc2.connect(g2);
@@ -190,14 +184,14 @@ const musicBox = (() => {
 
     osc.start(now);
     osc2.start(now);
-    osc.stop(now + durSec * 1.5);
-    osc2.stop(now + durSec * 1.5);
+    osc.stop(now + durSec * 1.55);
+    osc2.stop(now + durSec * 1.55);
   }
 
   function tick() {
     if (!isPlaying) return;
     const [freq, beats] = melody[step % melody.length];
-    const durSec = beats * 0.5;
+    const durSec = beats * 0.52;
     playNote(freq, durSec);
     step++;
     timer = setTimeout(tick, durSec * 1000);
@@ -219,7 +213,7 @@ const musicBox = (() => {
     label.textContent = "ON";
     masterGain.gain.cancelScheduledValues(ctx.currentTime);
     masterGain.gain.setValueAtTime(masterGain.gain.value, ctx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 1.2);
+    masterGain.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 1.4);
     tick();
   }
 
@@ -228,7 +222,7 @@ const musicBox = (() => {
     isPlaying = false;
     clearTimeout(timer);
     btn.classList.remove("playing");
-    label.textContent = "OFF";
+    label.textContent = "SOUND";
   }
 
   btn.addEventListener("click", () => (isPlaying ? stop() : start()));
@@ -239,7 +233,7 @@ const musicBox = (() => {
 const holdBtn = document.getElementById("holdBtn");
 const ringFill = document.getElementById("ringFill");
 const holdCaption = document.getElementById("holdCaption");
-const CIRC = 314.16;
+const CIRC = 326.73;
 let holdVal = 0;
 let holdTimer = null;
 
@@ -247,10 +241,10 @@ function completeOpening() {
   clearInterval(holdTimer);
   holdBtn.classList.remove("holding");
   musicBox.start();
-  navigator.vibrate?.([25, 35, 50]);
+  navigator.vibrate?.([20, 30, 50]);
   launchFireworkBurst(2);
-  holdCaption.textContent = "顶星已点亮";
-  setTimeout(() => goToScene(1), 280);
+  holdCaption.textContent = "第一颗星已亮起";
+  setTimeout(() => goToScene(1), 300);
 }
 
 function startHold(e) {
@@ -261,9 +255,9 @@ function startHold(e) {
   holdTimer = setInterval(() => {
     holdVal = Math.min(100, holdVal + 4);
     ringFill.style.strokeDashoffset = String(CIRC * (1 - holdVal / 100));
-    holdCaption.textContent = `正在汇聚星光 · ${holdVal}%`;
+    holdCaption.textContent = `星光汇聚中 · ${holdVal}%`;
     if (holdVal >= 100) completeOpening();
-  }, 26);
+  }, 24);
 }
 
 function stopHold() {
@@ -272,7 +266,7 @@ function stopHold() {
   if (holdVal < 100) {
     holdVal = 0;
     ringFill.style.strokeDashoffset = String(CIRC);
-    holdCaption.textContent = "长按点亮圣诞顶星 · 开启音乐与冬夜";
+    holdCaption.textContent = "长按点亮今夜的第一颗星";
   }
 }
 
@@ -286,7 +280,7 @@ document.getElementById("quickEnterBtn").addEventListener("click", () => {
   goToScene(1);
 });
 
-// ===== Fullscreen Canvas: Stars, Shooting Stars, 3-Layer Depth Snow, Golden Fireworks =====
+// ===== Fullscreen Depth Sky Canvas =====
 const skyCanvas = document.getElementById("skyCanvas");
 const skyCtx = skyCanvas.getContext("2d");
 let W = 0;
@@ -307,21 +301,20 @@ function resizeSky() {
 resizeSky();
 window.addEventListener("resize", resizeSky);
 
-for (let i = 0; i < 110; i++) {
+for (let i = 0; i < 120; i++) {
   stars.push({
     x: Math.random(),
-    y: Math.random() * 0.85,
-    r: Math.random() * 1.4 + 0.35,
+    y: Math.random() * 0.88,
+    r: Math.random() * 1.3 + 0.3,
     phase: Math.random() * Math.PI * 2,
-    speed: Math.random() * 0.018 + 0.006
+    speed: Math.random() * 0.016 + 0.005
   });
 }
 
-// 3-layer depth snowfall: far (small/slow), mid, near (large/soft)
 const layerConfigs = [
-  { count: 38, rMin: 0.7, rMax: 1.4, vyMin: 0.25, vyMax: 0.55, aMin: 0.18, aMax: 0.35 },
-  { count: 28, rMin: 1.4, rMax: 2.3, vyMin: 0.55, vyMax: 0.95, aMin: 0.34, aMax: 0.56 },
-  { count: 14, rMin: 2.6, rMax: 4.0, vyMin: 0.95, vyMax: 1.45, aMin: 0.22, aMax: 0.42 }
+  { count: 44, rMin: 0.6, rMax: 1.3, vyMin: 0.22, vyMax: 0.5, aMin: 0.16, aMax: 0.34 },
+  { count: 32, rMin: 1.3, rMax: 2.3, vyMin: 0.5, vyMax: 0.9, aMin: 0.32, aMax: 0.54 },
+  { count: 16, rMin: 2.8, rMax: 4.8, vyMin: 0.85, vyMax: 1.35, aMin: 0.14, aMax: 0.3 }
 ];
 layerConfigs.forEach((cfg, layerIdx) => {
   for (let i = 0; i < cfg.count; i++) {
@@ -330,7 +323,7 @@ layerConfigs.forEach((cfg, layerIdx) => {
       y: Math.random() * window.innerHeight,
       r: cfg.rMin + Math.random() * (cfg.rMax - cfg.rMin),
       vy: cfg.vyMin + Math.random() * (cfg.vyMax - cfg.vyMin),
-      vx: (Math.random() - 0.5) * 0.35,
+      vx: (Math.random() - 0.5) * 0.32,
       alpha: cfg.aMin + Math.random() * (cfg.aMax - cfg.aMin),
       sway: Math.random() * Math.PI * 2,
       layer: layerIdx
@@ -339,19 +332,19 @@ layerConfigs.forEach((cfg, layerIdx) => {
 });
 
 function spawnFirework(x, y, colors) {
-  const count = 46;
-  const palette = colors || ["#f7e4b6", "#e8c888", "#e0465c", "#c8a056", "#a8e6cf"];
+  const count = 48;
+  const palette = colors || ["#faecd0", "#e6c687", "#d63d54", "#c8a056", "#88d4b4"];
   for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.24;
-    const speed = Math.random() * 3.2 + 0.9;
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.26;
+    const speed = Math.random() * 3.4 + 0.8;
     particles.push({
       x, y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       life: 1,
-      decay: Math.random() * 0.013 + 0.01,
+      decay: Math.random() * 0.013 + 0.009,
       color: palette[Math.floor(Math.random() * palette.length)],
-      size: Math.random() * 2.1 + 1.0
+      size: Math.random() * 2.1 + 0.9
     });
   }
 }
@@ -359,71 +352,53 @@ function spawnFirework(x, y, colors) {
 function launchFireworkBurst(times = 2) {
   for (let i = 0; i < times; i++) {
     setTimeout(() => {
-      spawnFirework(W * (0.2 + Math.random() * 0.6), H * (0.16 + Math.random() * 0.32));
+      spawnFirework(W * (0.2 + Math.random() * 0.6), H * (0.14 + Math.random() * 0.32));
     }, i * 320);
-  }
-}
-
-function maybeSpawnShootingStar() {
-  if (Math.random() < 0.004 && shootingStars.length < 1) {
-    shootingStars.push({
-      x: Math.random() * W * 0.7,
-      y: Math.random() * H * 0.28,
-      vx: 6 + Math.random() * 3,
-      vy: 2.2 + Math.random() * 1.4,
-      life: 1
-    });
   }
 }
 
 function drawSky() {
   skyCtx.clearRect(0, 0, W, H);
 
-  // Warm ambient pine-gold halo
-  const g = skyCtx.createRadialGradient(W * 0.5, H * 0.06, 20, W * 0.5, H * 0.16, W * 0.78);
-  g.addColorStop(0, "rgba(232, 200, 136, 0.12)");
-  g.addColorStop(0.45, "rgba(47, 122, 96, 0.10)");
-  g.addColorStop(1, "rgba(5, 15, 13, 0)");
-  skyCtx.fillStyle = g;
-  skyCtx.fillRect(0, 0, W, H);
-
-  // Twinkling stars
   for (const s of stars) {
     s.phase += s.speed;
-    const a = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(s.phase));
+    const a = 0.18 + 0.64 * (0.5 + 0.5 * Math.sin(s.phase));
     skyCtx.beginPath();
     skyCtx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-    skyCtx.fillStyle = `rgba(247, 232, 198, ${a})`;
+    skyCtx.fillStyle = `rgba(250, 236, 208, ${a})`;
     skyCtx.fill();
   }
 
-  // Occasional shooting star
-  maybeSpawnShootingStar();
+  if (Math.random() < 0.0045 && shootingStars.length < 1) {
+    shootingStars.push({
+      x: Math.random() * W * 0.65,
+      y: Math.random() * H * 0.26,
+      vx: 6.5 + Math.random() * 3,
+      vy: 2.0 + Math.random() * 1.5,
+      life: 1
+    });
+  }
   for (let i = shootingStars.length - 1; i >= 0; i--) {
     const ss = shootingStars[i];
     ss.x += ss.vx;
     ss.y += ss.vy;
-    ss.life -= 0.018;
-    if (ss.life <= 0) {
-      shootingStars.splice(i, 1);
-      continue;
-    }
-    const grad = skyCtx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 12, ss.y - ss.vy * 12);
-    grad.addColorStop(0, `rgba(247, 228, 182, ${ss.life})`);
-    grad.addColorStop(1, "rgba(247, 228, 182, 0)");
+    ss.life -= 0.017;
+    if (ss.life <= 0) { shootingStars.splice(i, 1); continue; }
+    const grad = skyCtx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 14, ss.y - ss.vy * 14);
+    grad.addColorStop(0, `rgba(250, 236, 208, ${ss.life})`);
+    grad.addColorStop(1, "rgba(250, 236, 208, 0)");
     skyCtx.strokeStyle = grad;
-    skyCtx.lineWidth = 1.6;
+    skyCtx.lineWidth = 1.4;
     skyCtx.beginPath();
     skyCtx.moveTo(ss.x, ss.y);
-    skyCtx.lineTo(ss.x - ss.vx * 12, ss.y - ss.vy * 12);
+    skyCtx.lineTo(ss.x - ss.vx * 14, ss.y - ss.vy * 14);
     skyCtx.stroke();
   }
 
-  // 3-layer depth snowfall
   for (const f of snowLayers) {
-    f.sway += 0.011 + f.layer * 0.004;
+    f.sway += 0.01 + f.layer * 0.004;
     f.y += f.vy;
-    f.x += f.vx + Math.sin(f.sway) * (0.2 + f.layer * 0.16);
+    f.x += f.vx + Math.sin(f.sway) * (0.18 + f.layer * 0.16);
     if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
     if (f.x > W + 12) f.x = -12;
     if (f.x < -12) f.x = W + 12;
@@ -433,12 +408,11 @@ function drawSky() {
     skyCtx.fill();
   }
 
-  // Fireworks / Golden Embers
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.036;
+    p.vy += 0.032;
     p.vx *= 0.985;
     p.life -= p.decay;
     if (p.life <= 0) { particles.splice(i, 1); continue; }
@@ -449,132 +423,175 @@ function drawSky() {
     skyCtx.fill();
   }
   skyCtx.globalAlpha = 1;
-
   requestAnimationFrame(drawSky);
 }
 drawSky();
 
-// ===== Scene 1: 3D Rotating Champagne-Gold & Pine Particle Tree =====
+// ===== Scene 1: Hero-Scale 900+ Particle Starlight Tree + Mirror Snow Reflection =====
 const treeCanvas = document.getElementById("treeCanvas");
 const treeCtx = treeCanvas.getContext("2d");
-const TW = treeCanvas.width;
-const TH = treeCanvas.height;
-const treeDots = [];
-const garland = [];
+let tW = 360;
+let tH = 440;
 let treeTime = 0;
+let treeRotBias = 0;
+let lastDragX = null;
 
-for (let i = 0; i < 270; i++) {
-  const t = i / 270;
-  const y = 52 + t * 276;
-  const maxR = 8 + t * 112;
-  const angle = t * Math.PI * 16 + Math.random() * 0.6;
-  const radius = maxR * (0.25 + Math.random() * 0.75);
-  const isLight = Math.random() < 0.24;
+function resizeTreeCanvas() {
+  const rect = treeCanvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  tW = Math.max(280, rect.width || 360);
+  tH = Math.max(360, rect.height || 440);
+  treeCanvas.width = tW * dpr;
+  treeCanvas.height = tH * dpr;
+  treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resizeTreeCanvas();
+window.addEventListener("resize", resizeTreeCanvas);
+
+const TREE_COUNT = 920;
+const treeDots = [];
+for (let i = 0; i < TREE_COUNT; i++) {
+  const u = Math.pow(Math.random(), 0.78); // Denser near the lush bottom tiers
+  const isGold = Math.random() < 0.34;
+  const isRuby = !isGold && Math.random() < 0.09;
   treeDots.push({
-    angle, radius, y,
-    size: isLight ? Math.random() * 2.2 + 2.0 : Math.random() * 1.7 + 1.0,
-    color: isLight
-      ? ["#f7e4b6", "#e8c888", "#e0465c", "#f3cfa0"][Math.floor(Math.random() * 4)]
-      : ["#1f5e4a", "#2f7a60", "#459b7c", "#64b493"][Math.floor(Math.random() * 4)],
+    u,
+    angle: u * Math.PI * 20 + Math.random() * 0.9,
+    spread: 0.18 + Math.random() * 0.82,
+    size: isGold ? Math.random() * 1.9 + 0.9 : isRuby ? Math.random() * 2.2 + 1.4 : Math.random() * 1.5 + 0.65,
+    color: isGold
+      ? (Math.random() < 0.45 ? "#faecd0" : "#e6c687")
+      : isRuby
+      ? "#d63d54"
+      : (Math.random() < 0.5 ? "#2f7a60" : "#56a687"),
     phase: Math.random() * Math.PI * 2,
-    isLight
+    twinkle: isGold || isRuby
   });
 }
 
-for (let i = 0; i < 96; i++) {
-  const t = i / 96;
-  garland.push({ angle: t * Math.PI * 10, radius: 6 + t * 115, y: 56 + t * 268 });
-}
-
-function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
-  let rot = (Math.PI / 2) * 3;
-  const step = Math.PI / spikes;
+function drawFlareStar(ctx, cx, cy, r) {
+  const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, r * 3.8);
+  glow.addColorStop(0, "rgba(255, 248, 224, 0.95)");
+  glow.addColorStop(0.28, "rgba(230, 198, 135, 0.45)");
+  glow.addColorStop(1, "rgba(230, 198, 135, 0)");
+  ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.moveTo(cx, cy - outerR);
-  for (let i = 0; i < spikes; i++) {
-    ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
-    rot += step;
-    ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
-    rot += step;
-  }
-  ctx.closePath();
+  ctx.arc(cx, cy, r * 3.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255, 248, 224, 0.9)";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(cx - r * 1.7, cy);
+  ctx.lineTo(cx + r * 1.7, cy);
+  ctx.moveTo(cx, cy - r * 1.7);
+  ctx.lineTo(cx, cy + r * 1.7);
+  ctx.stroke();
+
+  ctx.fillStyle = "#fff8e6";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.34, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function drawTree() {
-  treeTime += 0.011;
-  treeCtx.clearRect(0, 0, TW, TH);
-  const cx = TW / 2;
+  treeTime += 0.0085;
+  treeCtx.clearRect(0, 0, tW, tH);
 
-  treeCtx.fillStyle = "#4d3528";
-  treeCtx.fillRect(cx - 10, 326, 20, 34);
+  const cx = tW / 2;
+  const topY = tH * 0.11;
+  const treeH = tH * 0.68;
+  const floorY = topY + treeH;
+  const maxRadius = Math.min(tW * 0.39, treeH * 0.46);
+  const spin = treeTime + treeRotBias;
 
-  const glow = treeCtx.createRadialGradient(cx, 336, 10, cx, 336, 118);
-  glow.addColorStop(0, "rgba(232, 200, 136, 0.32)");
-  glow.addColorStop(1, "rgba(232, 200, 136, 0)");
-  treeCtx.fillStyle = glow;
+  // Snow floor mirror glow
+  const floorGlow = treeCtx.createRadialGradient(cx, floorY + 6, 8, cx, floorY + 12, maxRadius * 1.25);
+  floorGlow.addColorStop(0, "rgba(230, 198, 135, 0.28)");
+  floorGlow.addColorStop(0.45, "rgba(47, 122, 96, 0.14)");
+  floorGlow.addColorStop(1, "rgba(4, 12, 10, 0)");
+  treeCtx.fillStyle = floorGlow;
   treeCtx.beginPath();
-  treeCtx.ellipse(cx, 336, 118, 26, 0, 0, Math.PI * 2);
+  treeCtx.ellipse(cx, floorY + 10, maxRadius * 1.3, 28, 0, 0, Math.PI * 2);
   treeCtx.fill();
 
-  const projected = treeDots.map((d) => {
-    const a = d.angle + treeTime;
-    return { x: cx + Math.cos(a) * d.radius, y: d.y + Math.sin(a) * 6, z: Math.sin(a), d };
-  });
-  projected.sort((a, b) => a.z - b.z);
-
-  for (const p of projected) {
-    const twinkle = p.d.isLight ? 0.55 + 0.45 * Math.sin(treeTime * 6 + p.d.phase) : 0.85;
-    treeCtx.globalAlpha = (0.5 + 0.5 * (p.z + 1) / 2) * twinkle;
-    treeCtx.beginPath();
-    treeCtx.arc(p.x, p.y, p.d.size, 0, Math.PI * 2);
-    treeCtx.fillStyle = p.d.color;
-    if (p.d.isLight) { treeCtx.shadowBlur = 13; treeCtx.shadowColor = p.d.color; }
-    else { treeCtx.shadowBlur = 0; }
-    treeCtx.fill();
-  }
-  treeCtx.shadowBlur = 0;
-  treeCtx.globalAlpha = 1;
-
-  treeCtx.beginPath();
-  garland.forEach((o, i) => {
-    const a = o.angle + treeTime * 1.05;
-    const x = cx + Math.cos(a) * o.radius;
-    const y = o.y + Math.sin(a) * 5;
-    if (i === 0) treeCtx.moveTo(x, y);
-    else treeCtx.lineTo(x, y);
-  });
-  treeCtx.strokeStyle = "rgba(232, 200, 136, 0.34)";
-  treeCtx.lineWidth = 1.4;
-  treeCtx.stroke();
-
-  const pulse = 1 + 0.1 * Math.sin(treeTime * 4.5);
+  // Additive glowing 920-particle tree + soft mirror reflection
   treeCtx.save();
-  treeCtx.translate(cx, 38);
-  treeCtx.scale(pulse, pulse);
-  treeCtx.fillStyle = "#f7e4b6";
-  treeCtx.shadowBlur = 24;
-  treeCtx.shadowColor = "#e8c888";
-  drawStar(treeCtx, 0, 0, 5, 16, 7);
-  treeCtx.fill();
+  treeCtx.globalCompositeOperation = "lighter";
+
+  for (let i = 0; i < treeDots.length; i++) {
+    const d = treeDots[i];
+    const r = (4 + d.u * maxRadius) * d.spread;
+    const a = d.angle + spin;
+    const z = Math.sin(a);
+    const x = cx + Math.cos(a) * r;
+    const y = topY + d.u * treeH + z * 8;
+    const tw = d.twinkle ? 0.5 + 0.5 * Math.sin(treeTime * 6 + d.phase) : 0.72;
+    const alpha = (0.28 + 0.72 * ((z + 1) / 2)) * tw;
+
+    treeCtx.globalAlpha = alpha;
+    treeCtx.fillStyle = d.color;
+    treeCtx.beginPath();
+    treeCtx.arc(x, y, d.size, 0, Math.PI * 2);
+    treeCtx.fill();
+
+    // Subtle mirror reflection beneath lower half of tree
+    if (d.u > 0.55 && i % 3 === 0) {
+      const refY = floorY + (floorY - y) * 0.28 + 4;
+      treeCtx.globalAlpha = alpha * 0.18;
+      treeCtx.beginPath();
+      treeCtx.arc(x, refY, d.size * 0.9, 0, Math.PI * 2);
+      treeCtx.fill();
+    }
+  }
+
+  // Dual swirling champagne-gold ribbons
+  [0, Math.PI].forEach((offset, idx) => {
+    treeCtx.beginPath();
+    for (let s = 0; s <= 110; s++) {
+      const u = s / 110;
+      const a = u * Math.PI * 10 + spin * 1.08 + offset;
+      const r = 5 + u * (maxRadius * 1.02);
+      const x = cx + Math.cos(a) * r;
+      const y = topY + u * treeH + Math.sin(a) * 7;
+      if (s === 0) treeCtx.moveTo(x, y);
+      else treeCtx.lineTo(x, y);
+    }
+    treeCtx.strokeStyle = idx === 0 ? "rgba(250, 236, 208, 0.26)" : "rgba(230, 198, 135, 0.16)";
+    treeCtx.lineWidth = idx === 0 ? 1.2 : 0.8;
+    treeCtx.stroke();
+  });
+
+  // Top lens-flare star
+  drawFlareStar(treeCtx, cx, topY - 4, 11 + Math.sin(treeTime * 4) * 1.6);
   treeCtx.restore();
 
   requestAnimationFrame(drawTree);
 }
 drawTree();
 
+// Drag to rotate + tap to scatter golden stardust & wish
 let tapCount = 0;
 let wishTimer = null;
 const floatingWish = document.getElementById("floatingWish");
 const tapCountEl = document.getElementById("tapCount");
 
+treeCanvas.addEventListener("pointerdown", (e) => { lastDragX = e.clientX; });
+treeCanvas.addEventListener("pointermove", (e) => {
+  if (lastDragX === null || !e.buttons) return;
+  const dx = e.clientX - lastDragX;
+  lastDragX = e.clientX;
+  treeRotBias += dx * 0.008;
+});
+treeCanvas.addEventListener("pointerup", () => { lastDragX = null; });
 treeCanvas.addEventListener("click", (e) => {
-  spawnFirework(e.clientX, e.clientY, ["#f7e4b6", "#e8c888", "#e0465c"]);
+  spawnFirework(e.clientX, e.clientY, ["#faecd0", "#e6c687", "#d63d54"]);
   navigator.vibrate?.(15);
   const msg = CHRISTMAS_CONFIG.treeWishes[tapCount % CHRISTMAS_CONFIG.treeWishes.length];
   tapCount++;
   tapCountEl.textContent = Math.min(tapCount, 3);
   if (tapCount >= 3) {
-    document.getElementById("treeTapHint").textContent = "三句祝愿已点亮，去看看我们的时间线吧";
+    document.getElementById("treeTapHint").textContent = "三句祝愿已点亮 · 向上滑继续";
   }
   floatingWish.textContent = msg;
   floatingWish.classList.add("show");
@@ -582,7 +599,7 @@ treeCanvas.addEventListener("click", (e) => {
   wishTimer = setTimeout(() => floatingWish.classList.remove("show"), 2600);
 });
 
-// ===== Scene 3: Wax Seal Envelope =====
+// ===== Scene 3: Warm Amber Wax-Seal Letter =====
 const envelope = document.getElementById("envelope");
 const letterBody = document.getElementById("letterBody");
 const envelopeTip = document.getElementById("envelopeTip");
@@ -595,7 +612,7 @@ function typeLetter(text) {
     if (i < text.length) {
       letterBody.textContent += text[i];
       i++;
-      setTimeout(next, text[i - 1] === "\n" ? 210 : 46);
+      setTimeout(next, text[i - 1] === "\n" ? 200 : 44);
     }
   }
   next();
@@ -607,13 +624,13 @@ function toggleEnvelope() {
   if (!letterOpened) {
     envelope.classList.add("open");
     letterOpened = true;
-    envelopeTip.textContent = "信笺已展开，慢慢读";
+    envelopeTip.textContent = "已启封 · 慢慢读";
     typeLetter(CHRISTMAS_CONFIG.letterLines.join("\n"));
     launchFireworkBurst(1);
   } else {
     envelope.classList.remove("open");
     letterOpened = false;
-    envelopeTip.textContent = "轻点绯红火漆印，再拆开一次";
+    envelopeTip.textContent = "轻点绯红火漆印，再次启封";
   }
 }
 envelope.addEventListener("click", toggleEnvelope);
@@ -621,13 +638,13 @@ envelope.addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") toggleEnvelope();
 });
 
-// ===== Scene 4: Fine-Line SVG Flip Cards =====
+// ===== Scene 4: Editorial Flip Cards =====
 document.querySelectorAll(".flip-card").forEach((card) => {
   const flip = () => {
     card.classList.toggle("flipped");
     navigator.vibrate?.(15);
     const r = card.getBoundingClientRect();
-    spawnFirework(r.left + r.width / 2, r.top + r.height / 2, ["#f7e4b6", "#e8c888", "#e0465c"]);
+    spawnFirework(r.left + r.width / 2, r.top + r.height / 2, ["#faecd0", "#e6c687", "#d63d54"]);
   };
   card.addEventListener("click", flip);
   card.addEventListener("keydown", (e) => {
@@ -635,7 +652,7 @@ document.querySelectorAll(".flip-card").forEach((card) => {
   });
 });
 
-// ===== Scene 5: Wish & Exportable Keepsake Ticket Poster =====
+// ===== Scene 5: Velvet Foil Ticket & HD Export =====
 const wishInput = document.getElementById("wishInput");
 const sendWishBtn = document.getElementById("sendWishBtn");
 const ticketWishText = document.getElementById("ticketWishText");
@@ -661,7 +678,6 @@ fireworkBtn.addEventListener("click", () => {
   launchFireworkBurst(3);
 });
 
-// Render crisp high-DPI keepsake poster to PNG for saving
 saveTicketBtn.addEventListener("click", () => {
   const c = document.createElement("canvas");
   c.width = 960;
@@ -669,82 +685,78 @@ saveTicketBtn.addEventListener("click", () => {
   const ctx = c.getContext("2d");
 
   const bg = ctx.createLinearGradient(0, 0, 960, 600);
-  bg.addColorStop(0, "#102b25");
-  bg.addColorStop(0.65, "#091a16");
-  bg.addColorStop(1, "#16141a");
+  bg.addColorStop(0, "#3c101b");
+  bg.addColorStop(0.6, "#1e080e");
+  bg.addColorStop(1, "#120508");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 960, 600);
 
-  // Outer gold border
-  ctx.strokeStyle = "rgba(232, 200, 136, 0.55)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(32, 32, 896, 536);
-
-  ctx.fillStyle = "#e8c888";
-  ctx.font = "600 20px sans-serif";
-  ctx.fillText("CHRISTMAS EVE · ADMIT TWO", 76, 108);
-
-  ctx.fillStyle = "#f6f1e7";
-  ctx.font = "400 76px Georgia, serif";
-  ctx.fillText("Y & U", 76, 198);
-
-  // Stamp box
-  ctx.strokeStyle = "rgba(232, 200, 136, 0.5)";
+  ctx.strokeStyle = "rgba(230, 198, 135, 0.58)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(700, 82, 184, 78);
-  ctx.fillStyle = "#e8c888";
-  ctx.font = "500 16px sans-serif";
-  ctx.fillText("TICKET NO.", 724, 114);
-  ctx.fillStyle = "#f6f1e7";
-  ctx.font = "700 22px sans-serif";
-  ctx.fillText("2026 · 1224", 724, 144);
+  ctx.strokeRect(30, 30, 900, 540);
+  ctx.strokeStyle = "rgba(230, 198, 135, 0.22)";
+  ctx.strokeRect(40, 40, 880, 520);
 
-  // Perforated dashed line
-  ctx.setLineDash([10, 10]);
-  ctx.strokeStyle = "rgba(232, 200, 136, 0.4)";
+  ctx.fillStyle = "#e6c687";
+  ctx.font = "500 18px sans-serif";
+  ctx.fillText("CHRISTMAS EVE · ADMIT TWO", 78, 108);
+
+  ctx.fillStyle = "#f7f2e8";
+  ctx.font = "400 78px Georgia, serif";
+  ctx.fillText("Y & U", 78, 198);
+
+  ctx.strokeStyle = "rgba(230, 198, 135, 0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(696, 82, 186, 76);
+  ctx.fillStyle = "#e6c687";
+  ctx.font = "500 14px sans-serif";
+  ctx.fillText("EDITION", 720, 114);
+  ctx.fillStyle = "#f7f2e8";
+  ctx.font = "700 22px sans-serif";
+  ctx.fillText("2026 · 1224", 720, 144);
+
+  ctx.setLineDash([8, 8]);
+  ctx.strokeStyle = "rgba(230, 198, 135, 0.4)";
   ctx.beginPath();
-  ctx.moveTo(32, 250);
-  ctx.lineTo(928, 250);
+  ctx.moveTo(40, 250);
+  ctx.lineTo(920, 250);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Wish text
-  ctx.fillStyle = "#e8c888";
-  ctx.font = "600 18px sans-serif";
-  ctx.fillText("WISH SEALED TONIGHT", 76, 314);
+  ctx.fillStyle = "#e6c687";
+  ctx.font = "500 16px sans-serif";
+  ctx.fillText("SEALED TONIGHT", 78, 314);
 
-  ctx.fillStyle = "#f7e4b6";
+  ctx.fillStyle = "#faecd0";
   ctx.font = "400 32px Georgia, serif";
-  const wish = ticketWishText.textContent || "愿我们平安喜乐，岁岁年年都相逢。";
-  wrapText(ctx, wish, 76, 368, 800, 48);
+  const wish = ticketWishText.textContent || "愿你永远自由明朗，也愿我的以后，一直有你。";
+  wrapText(ctx, wish, 78, 370, 800, 48);
 
-  // Bottom metadata
-  ctx.strokeStyle = "rgba(232, 200, 136, 0.25)";
+  ctx.strokeStyle = "rgba(230, 198, 135, 0.28)";
   ctx.beginPath();
-  ctx.moveTo(76, 466);
-  ctx.lineTo(884, 466);
+  ctx.moveTo(78, 466);
+  ctx.lineTo(882, 466);
   ctx.stroke();
 
   const daysText = document.getElementById("ticketDays").textContent;
-  ctx.fillStyle = "rgba(246, 241, 231, 0.6)";
-  ctx.font = "500 15px sans-serif";
-  ctx.fillText("SINCE", 76, 502);
-  ctx.fillText("ELAPSED", 380, 502);
-  ctx.fillText("ISSUED BY", 690, 502);
+  ctx.fillStyle = "rgba(247, 242, 232, 0.56)";
+  ctx.font = "500 14px sans-serif";
+  ctx.fillText("SINCE", 78, 500);
+  ctx.fillText("ELAPSED", 380, 500);
+  ctx.fillText("FOR", 690, 500);
 
-  ctx.fillStyle = "#f6f1e7";
-  ctx.font = "600 22px sans-serif";
-  ctx.fillText("2025.11.13", 76, 534);
-  ctx.fillText(daysText, 380, 534);
-  ctx.fillText("YG → UU", 690, 534);
+  ctx.fillStyle = "#f7f2e8";
+  ctx.font = "600 21px sans-serif";
+  ctx.fillText("2025.11.13", 78, 532);
+  ctx.fillText(daysText, 380, 532);
+  ctx.fillText("YG → UU", 690, 532);
 
   const link = document.createElement("a");
-  link.download = "Y-and-U-Christmas-2026.png";
+  link.download = "Y-and-U-Christmas-2026-Velvet.png";
   link.href = c.toDataURL("image/png");
   link.click();
 
-  const hint = document.getElementById("saveHint");
-  hint.textContent = "纪念票根已生成下载（微信内也可直接截图保存）";
+  document.getElementById("saveHint").textContent = "高清票根已导出（微信内也可直接截图留念）";
 });
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
