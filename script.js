@@ -289,6 +289,12 @@ const stars = [];
 const snowLayers = [];
 const particles = [];
 const shootingStars = [];
+// Global physics state: gyro parallax & shake snow-globe storm
+let tiltX = 0;
+let tiltY = 0;
+let smoothTiltX = 0;
+let smoothTiltY = 0;
+let snowStorm = 0;
 
 function resizeSky() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -395,16 +401,24 @@ function drawSky() {
     skyCtx.stroke();
   }
 
+  smoothTiltX += (tiltX - smoothTiltX) * 0.08;
+  smoothTiltY += (tiltY - smoothTiltY) * 0.08;
+  if (snowStorm > 0) snowStorm = Math.max(0, snowStorm - 0.008);
+
   for (const f of snowLayers) {
-    f.sway += 0.01 + f.layer * 0.004;
-    f.y += f.vy;
-    f.x += f.vx + Math.sin(f.sway) * (0.18 + f.layer * 0.16);
+    f.sway += 0.01 + f.layer * 0.004 + snowStorm * 0.04;
+    f.y += f.vy * (1 + snowStorm * 2.2);
+    f.x += f.vx + Math.sin(f.sway) * (0.18 + f.layer * 0.16 + snowStorm * 1.4) + smoothTiltX * (f.layer + 1) * 0.85;
     if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
     if (f.x > W + 12) f.x = -12;
     if (f.x < -12) f.x = W + 12;
+    const parallaxX = smoothTiltX * (f.layer + 1) * 10;
+    const parallaxY = smoothTiltY * (f.layer + 1) * 6;
     skyCtx.beginPath();
-    skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    skyCtx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+    skyCtx.arc(f.x + parallaxX, f.y + parallaxY, f.r * (1 + snowStorm * 0.25), 0, Math.PI * 2);
+    skyCtx.fillStyle = snowStorm > 0.25 && f.layer === 2
+      ? `rgba(250, 236, 208, ${Math.min(0.85, f.alpha + snowStorm * 0.35)})`
+      : `rgba(255, 250, 240, ${f.alpha})`;
     skyCtx.fill();
   }
 
@@ -503,7 +517,7 @@ function drawTree() {
   const treeH = tH * 0.68;
   const floorY = topY + treeH;
   const maxRadius = Math.min(tW * 0.39, treeH * 0.46);
-  const spin = treeTime + treeRotBias;
+  const spin = treeTime + treeRotBias + smoothTiltX * 0.45;
 
   // Snow floor mirror glow
   const floorGlow = treeCtx.createRadialGradient(cx, floorY + 6, 8, cx, floorY + 12, maxRadius * 1.25);
@@ -599,10 +613,12 @@ treeCanvas.addEventListener("click", (e) => {
   wishTimer = setTimeout(() => floatingWish.classList.remove("show"), 2600);
 });
 
-// ===== Scene 3: Warm Amber Wax-Seal Letter =====
+// ===== Scene 3: Warm Amber Wax-Seal Letter (Horizontal Tear-to-Open + Tap Fallback) =====
 const envelope = document.getElementById("envelope");
 const letterBody = document.getElementById("letterBody");
 const envelopeTip = document.getElementById("envelopeTip");
+const waxSeal = document.getElementById("waxSeal");
+const tearFill = document.getElementById("tearFill");
 let letterOpened = false;
 
 function typeLetter(text) {
@@ -618,22 +634,77 @@ function typeLetter(text) {
   next();
 }
 
-function toggleEnvelope() {
+function openEnvelopeNow() {
+  if (letterOpened) return;
   musicBox.start();
-  navigator.vibrate?.(20);
+  navigator.vibrate?.([18, 25, 42]);
+  envelope.classList.add("open");
+  letterOpened = true;
+  envelopeTip.textContent = "已启封 · 慢慢读";
+  tearFill.style.width = "100%";
+  waxSeal.style.transform = "";
+  typeLetter(CHRISTMAS_CONFIG.letterLines.join("\n"));
+  launchFireworkBurst(1);
+}
+
+function toggleEnvelope() {
   if (!letterOpened) {
-    envelope.classList.add("open");
-    letterOpened = true;
-    envelopeTip.textContent = "已启封 · 慢慢读";
-    typeLetter(CHRISTMAS_CONFIG.letterLines.join("\n"));
-    launchFireworkBurst(1);
+    openEnvelopeNow();
   } else {
     envelope.classList.remove("open");
     letterOpened = false;
-    envelopeTip.textContent = "轻点绯红火漆印，再次启封";
+    tearFill.style.width = "0%";
+    waxSeal.style.transform = "";
+    envelopeTip.textContent = "按住火漆向右滑动拆封（或轻点）";
   }
 }
-envelope.addEventListener("click", toggleEnvelope);
+
+// Horizontal tear gesture on the wax seal
+let tearStartX = null;
+let tearMoved = false;
+waxSeal.addEventListener("pointerdown", (e) => {
+  if (letterOpened) return;
+  e.stopPropagation();
+  tearStartX = e.clientX;
+  tearMoved = false;
+  waxSeal.setPointerCapture?.(e.pointerId);
+});
+
+waxSeal.addEventListener("pointermove", (e) => {
+  if (tearStartX === null || letterOpened) return;
+  e.stopPropagation();
+  const dx = Math.max(0, Math.min(130, e.clientX - tearStartX));
+  if (dx > 6) tearMoved = true;
+  const ratio = dx / 130;
+  waxSeal.style.transform = `translateX(calc(-50% + ${dx}px)) scale(${1 - ratio * 0.14})`;
+  tearFill.style.width = `${Math.min(100, ratio * 100)}%`;
+  envelopeTip.textContent = ratio > 0.55 ? "松手启封 ✨" : "继续向右滑动拆封";
+  if (ratio >= 0.72) {
+    tearStartX = null;
+    openEnvelopeNow();
+  }
+});
+
+waxSeal.addEventListener("pointerup", (e) => {
+  if (tearStartX === null) return;
+  e.stopPropagation();
+  const dx = Math.max(0, e.clientX - tearStartX);
+  tearStartX = null;
+  if (!letterOpened) {
+    if (dx > 72 || !tearMoved) {
+      openEnvelopeNow();
+    } else {
+      waxSeal.style.transform = "";
+      tearFill.style.width = "0%";
+      envelopeTip.textContent = "按住火漆向右滑动拆封（或轻点）";
+    }
+  }
+});
+
+envelope.addEventListener("click", (e) => {
+  if (e.target.closest("#waxSeal")) return;
+  toggleEnvelope();
+});
 envelope.addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") toggleEnvelope();
 });
@@ -772,4 +843,205 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
     }
   }
   if (line) ctx.fillText(line, x, y);
+}
+
+// ===== Interaction 1: Frosted Winter Window Scratch-to-Reveal =====
+(function initFrostWindow() {
+  const overlay = document.getElementById("frostOverlay");
+  const canvas = document.getElementById("frostCanvas");
+  const hint = document.getElementById("frostHint");
+  const skipBtn = document.getElementById("skipFrostBtn");
+  if (!overlay || !canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  let fW = 0;
+  let fH = 0;
+  let cleared = false;
+  let wiping = false;
+  let strokeCount = 0;
+
+  function paintFrost() {
+    fW = window.innerWidth;
+    fH = window.innerHeight;
+    canvas.width = fW;
+    canvas.height = fH;
+
+    // Soft winter mist gradient
+    const g = ctx.createLinearGradient(0, 0, fW, fH);
+    g.addColorStop(0, "rgba(214, 224, 222, 0.86)");
+    g.addColorStop(0.5, "rgba(182, 198, 195, 0.84)");
+    g.addColorStop(1, "rgba(154, 174, 172, 0.88)");
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, fW, fH);
+
+    // Subtle frosty window bokeh droplets
+    for (let i = 0; i < 95; i++) {
+      const rx = Math.random() * fW;
+      const ry = Math.random() * fH;
+      const rr = 6 + Math.random() * 28;
+      ctx.beginPath();
+      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.06 + Math.random() * 0.14})`;
+      ctx.fill();
+    }
+
+    // Fine condensation sparkles
+    for (let i = 0; i < 160; i++) {
+      ctx.fillStyle = `rgba(255, 252, 244, ${0.18 + Math.random() * 0.3})`;
+      ctx.fillRect(Math.random() * fW, Math.random() * fH, 1.5, 1.5);
+    }
+  }
+
+  function revealAll() {
+    if (cleared) return;
+    cleared = true;
+    overlay.classList.add("cleared");
+    requestMotionPermission();
+    musicBox.start();
+    navigator.vibrate?.([15, 25, 40]);
+    launchFireworkBurst(2);
+  }
+
+  function checkClearedRatio() {
+    const step = 28;
+    const data = ctx.getImageData(0, 0, fW, fH).data;
+    let total = 0;
+    let transparent = 0;
+    for (let y = 0; y < fH; y += step) {
+      for (let x = 0; x < fW; x += step) {
+        total++;
+        if (data[(y * fW + x) * 4 + 3] < 80) transparent++;
+      }
+    }
+    if (total > 0 && transparent / total >= 0.36) {
+      revealAll();
+    }
+  }
+
+  function eraseAt(x, y) {
+    if (cleared) return;
+    hint?.classList.add("faded");
+    ctx.globalCompositeOperation = "destination-out";
+    const rad = Math.max(46, Math.min(68, fW * 0.13));
+    const brush = ctx.createRadialGradient(x, y, rad * 0.25, x, y, rad);
+    brush.addColorStop(0, "rgba(0,0,0,1)");
+    brush.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = brush;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft golden condensation ember occasionally
+    if (strokeCount % 3 === 0) {
+      particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: (Math.random() - 0.8) * 1.4,
+        life: 0.9,
+        decay: 0.03,
+        color: "#faecd0",
+        size: Math.random() * 1.8 + 0.8
+      });
+    }
+    strokeCount++;
+    if (strokeCount % 12 === 0) checkClearedRatio();
+  }
+
+  paintFrost();
+  canvas.addEventListener("pointerdown", (e) => {
+    wiping = true;
+    eraseAt(e.clientX, e.clientY);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!wiping) return;
+    eraseAt(e.clientX, e.clientY);
+  });
+  canvas.addEventListener("pointerup", () => {
+    wiping = false;
+    checkClearedRatio();
+  });
+  canvas.addEventListener("pointercancel", () => { wiping = false; });
+  skipBtn?.addEventListener("click", revealAll);
+})();
+
+// ===== Interaction 3: Gyroscope Parallax + Ticket 3D Foil Sheen + Shake Snow Globe =====
+const ticketCard = document.getElementById("ticketCard");
+const globeToast = document.getElementById("globeToast");
+let motionBound = false;
+let lastShakeTime = 0;
+let toastTimer = null;
+
+function applyTicketTilt(nx, ny) {
+  if (!ticketCard) return;
+  const rx = (-ny * 7).toFixed(2);
+  const ry = (nx * 9).toFixed(2);
+  ticketCard.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  ticketCard.style.setProperty("--sheen-x", `${50 + nx * 42}%`);
+  ticketCard.style.setProperty("--sheen-y", `${42 + ny * 38}%`);
+}
+
+function triggerSnowGlobe() {
+  const now = Date.now();
+  if (now - lastShakeTime < 2200) return;
+  lastShakeTime = now;
+  snowStorm = 1.0;
+  navigator.vibrate?.([22, 30, 22]);
+  launchFireworkBurst(2);
+  if (globeToast) {
+    globeToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => globeToast.classList.remove("show"), 2600);
+  }
+}
+
+function bindMotionListeners() {
+  if (motionBound) return;
+  motionBound = true;
+
+  window.addEventListener("deviceorientation", (e) => {
+    if (e.gamma === null || e.beta === null) return;
+    tiltX = Math.max(-1, Math.min(1, e.gamma / 28));
+    tiltY = Math.max(-1, Math.min(1, (e.beta - 42) / 30));
+    applyTicketTilt(tiltX, tiltY);
+  }, { passive: true });
+
+  window.addEventListener("devicemotion", (e) => {
+    const acc = e.accelerationIncludingGravity;
+    if (!acc) return;
+    const total = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+    if (total > 23) triggerSnowGlobe();
+  }, { passive: true });
+}
+
+function requestMotionPermission() {
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().then((res) => {
+        if (res === "granted") bindMotionListeners();
+      }).catch(() => {});
+    } else {
+      bindMotionListeners();
+    }
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      DeviceMotionEvent.requestPermission().then((res) => {
+        if (res === "granted") bindMotionListeners();
+      }).catch(() => {});
+    }
+  } catch (_) {}
+}
+
+// Desktop pointer fallback for Ticket 3D Foil & subtle parallax
+window.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+  const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+  tiltX = nx * 0.5;
+  tiltY = ny * 0.5;
+  applyTicketTilt(nx * 0.75, ny * 0.75);
+}, { passive: true });
+
+// Bind non-iOS immediately
+if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") {
+  bindMotionListeners();
 }

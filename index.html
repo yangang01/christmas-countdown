@@ -36,6 +36,9 @@
     </button>
   </header>
 
+  <!-- Global Shake Snow-Globe Feedback Toast -->
+  <div id="globeToast" class="globe-toast" aria-live="polite">水晶球已摇醒 · 落下一场金雪</div>
+
   <!-- Hairline Chapter Rail -->
   <nav class="chapter-rail" aria-label="章节进度">
     <button class="rail-dot active" data-step="0" aria-label="序幕"></button>
@@ -47,7 +50,7 @@
   </nav>
 
   <main id="app" class="app">
-    <!-- Scene 0: Silent Snow Theater Opening -->
+    <!-- Scene 0: Frosted Window Scratch-to-Reveal Opening -->
     <section class="scene active" data-scene="0">
       <div class="hero-stage">
         <p class="eyebrow" id="coverEyebrow">CHRISTMAS EVE · 2026</p>
@@ -73,6 +76,17 @@
         <p class="hold-caption" id="holdCaption">长按点亮今夜的第一颗星</p>
         <p class="cover-live-meta" id="coverLiveText">DAY 000 · 00:00:00</p>
         <button class="subtle-enter" id="quickEnterBtn" type="button">直接入场</button>
+      </div>
+
+      <!-- Frosted Winter Window Overlay (Scratch-to-Reveal) -->
+      <div id="frostOverlay" class="frost-overlay">
+        <canvas id="frostCanvas"></canvas>
+        <div class="frost-hint" id="frostHint">
+          <span class="frost-eyebrow">WINTER WINDOW · 2026</span>
+          <p class="frost-title">指尖轻擦窗雾</p>
+          <p class="frost-sub">抹开这一层冬夜白雾，看见留给 UU 的雪</p>
+        </div>
+        <button id="skipFrostBtn" class="frost-skip" type="button">跳过擦雾</button>
       </div>
     </section>
 
@@ -186,11 +200,14 @@
           </div>
           <div class="envelope-front"></div>
           <div class="envelope-flap"></div>
+          <div class="tear-track" id="tearTrack" aria-hidden="true">
+            <span class="tear-fill" id="tearFill"></span>
+          </div>
           <div class="wax-seal" id="waxSeal">
             <span>Y&amp;U</span>
           </div>
         </div>
-        <p class="envelope-tip" id="envelopeTip">轻点绯红火漆印，启封读信</p>
+        <p class="envelope-tip" id="envelopeTip">按住火漆向右滑动拆封（或轻点）</p>
       </div>
 
       <div class="scene-foot compact">
