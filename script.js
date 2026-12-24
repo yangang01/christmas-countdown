@@ -23,8 +23,79 @@ const CHRISTMAS_CONFIG = {
     "🍎 平安夜要平平安安、快快乐乐",
     "❄️ 雪花落在肩上，YG 想牵起你的手",
     "🎁 今年最棒的礼物，就是 Y 遇见了 U"
+  ],
+  // 源自 yu-h5 的专属时间节点（按本地时间实时往前推进，永不停下）
+  milestones: [
+    "2025-11-13", // 第一次偏向你
+    "2026-05-01", // 听见你的回音
+    "2026-05-23"  // 不再把喜欢藏起来
   ]
 };
+
+// ===== Live Ticking Y & U Timeline & Christmas Clock =====
+const pad2 = (n) => String(Math.floor(Math.max(0, n))).padStart(2, "0");
+
+function parseLocalMidnight(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d, 0, 0, 0, 0);
+}
+
+function updateLiveClocks() {
+  const now = new Date();
+  const start = parseLocalMidnight(CHRISTMAS_CONFIG.milestones[0]);
+  const elapsedMs = Math.max(0, now - start);
+  const totalSec = Math.floor(elapsedMs / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+
+  // Cover live pill
+  const coverLive = document.getElementById("coverLiveText");
+  if (coverLive) {
+    coverLive.textContent = `喜欢 ${CHRISTMAS_CONFIG.herName} 的第 ${days} 天 · ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+  }
+
+  // Timeline elapsed clock
+  const elDays = document.getElementById("elDays");
+  const elHours = document.getElementById("elHours");
+  const elMinutes = document.getElementById("elMinutes");
+  const elSeconds = document.getElementById("elSeconds");
+  if (elDays) elDays.textContent = String(days);
+  if (elHours) elHours.textContent = pad2(hours);
+  if (elMinutes) elMinutes.textContent = pad2(minutes);
+  if (elSeconds) elSeconds.textContent = pad2(seconds);
+
+  // Each milestone day count (never stops counting forward)
+  CHRISTMAS_CONFIG.milestones.forEach((m, idx) => {
+    const el = document.getElementById(`tlCount${idx}`);
+    if (!el) return;
+    const d = Math.floor((now - parseLocalMidnight(m)) / 86400000);
+    el.textContent = d >= 0 ? `第 ${d} 天` : `还有 ${Math.abs(d)} 天`;
+  });
+
+  // Live Christmas status line
+  const xmasLine = document.getElementById("xmasLiveLine");
+  if (xmasLine) {
+    const year = now.getFullYear();
+    const xmasThisYear = new Date(year, 11, 25, 0, 0, 0, 0);
+    const xmasEndThisYear = new Date(year, 11, 26, 0, 0, 0, 0);
+    if (now >= xmasThisYear && now < xmasEndThisYear) {
+      xmasLine.textContent = `🎅 圣诞快乐 ${CHRISTMAS_CONFIG.herName}！这是 Y & U 正在度过的圣诞节`;
+    } else {
+      const target = now < xmasThisYear ? xmasThisYear : new Date(year + 1, 11, 25, 0, 0, 0, 0);
+      const diffSec = Math.floor((target - now) / 1000);
+      const cd = Math.floor(diffSec / 86400);
+      const ch = Math.floor((diffSec % 86400) / 3600);
+      const cm = Math.floor((diffSec % 3600) / 60);
+      const cs = diffSec % 60;
+      xmasLine.textContent = `🔔 距 ${target.getFullYear()} 圣诞节还有 ${cd} 天 ${pad2(ch)}:${pad2(cm)}:${pad2(cs)}`;
+    }
+  }
+}
+
+updateLiveClocks();
+setInterval(updateLiveClocks, 1000);
 
 // ===== Apply Personalized Config =====
 document.getElementById("coverTo").textContent = `致 ${CHRISTMAS_CONFIG.herName}`;
@@ -43,7 +114,7 @@ function goToScene(index) {
   scenes.forEach((s, i) => s.classList.toggle("active", i === index));
   dots.forEach((d, i) => d.classList.toggle("active", i === index));
 
-  if (index === 4) {
+  if (index === 5) {
     launchFireworkBurst(2);
   }
 }

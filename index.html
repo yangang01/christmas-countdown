@@ -11,6 +11,12 @@
   <!-- Fullscreen Canvas: Starry Sky, Aurora, Snowfall, Fireworks & Stardust -->
   <canvas id="skyCanvas" aria-hidden="true"></canvas>
 
+  <!-- Subtle Top Christmas Fairy Lights Garland -->
+  <div class="fairy-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
   <!-- Subtle Background Music Toggle (Web Audio Music Box) -->
   <button id="musicBtn" class="music-btn" type="button" aria-label="切换音乐" title="圣诞八音盒">
     <span class="music-icon">♪</span>
@@ -21,9 +27,10 @@
   <nav class="progress-dots" aria-label="页面进度">
     <button class="dot active" data-step="0" aria-label="序幕"></button>
     <button class="dot" data-step="1" aria-label="圣诞树"></button>
-    <button class="dot" data-step="2" aria-label="圣诞信"></button>
-    <button class="dot" data-step="3" aria-label="小卡片"></button>
-    <button class="dot" data-step="4" aria-label="许愿瓶"></button>
+    <button class="dot" data-step="2" aria-label="时间线"></button>
+    <button class="dot" data-step="3" aria-label="圣诞信"></button>
+    <button class="dot" data-step="4" aria-label="小卡片"></button>
+    <button class="dot" data-step="5" aria-label="许愿瓶"></button>
   </nav>
 
   <main id="app" class="app">
@@ -34,8 +41,14 @@
         <h1 class="title">Merry Christmas</h1>
         <p class="subtitle">
           <span id="coverTo">致 UU</span><br />
-          我把今晚最温柔的雪花与星光，<br />都藏进了这一份小小的礼物里。
+          我把今晚最温柔的雪花与星光，<br />
+          都藏进了这一份小小的礼物里。
         </p>
+
+        <div class="live-pill" aria-live="off">
+          <span class="pulse-dot"></span>
+          <span id="coverLiveText">喜欢 UU 的第 0 天 · 00:00:00</span>
+        </div>
 
         <div class="mini-tree-glow" aria-hidden="true">
           <div class="star-top">✦</div>
@@ -68,14 +81,87 @@
       <div class="scene-footer">
         <p class="soft-caption" id="treeTapHint">点击圣诞树收集祝福（已收集 <span id="tapCount">0</span>/3）</p>
         <button class="primary-btn next-btn" data-next="2" type="button">
+          <span>看看我们的圣诞时间线</span>
+          <span>⏳</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Scene 2: Live Ticking Y & U Christmas Timeline -->
+    <section class="scene" data-scene="2">
+      <div class="scene-header">
+        <p class="eyebrow">2025.11.13 — ∞</p>
+        <h2 class="section-title">时间一直往前，我也一直在你身边</h2>
+      </div>
+
+      <div class="live-clock-card glass">
+        <p class="clock-label">🎄 喜欢 UU 已经过去</p>
+        <div class="clock-grid" aria-live="off">
+          <div class="clock-unit"><span id="elDays">000</span><small>天</small></div>
+          <div class="clock-unit"><span id="elHours">00</span><small>时</small></div>
+          <div class="clock-unit"><span id="elMinutes">00</span><small>分</small></div>
+          <div class="clock-unit"><span id="elSeconds">00</span><small>秒</small></div>
+        </div>
+        <p class="xmas-live-line" id="xmasLiveLine">正在点亮圣诞计时…</p>
+      </div>
+
+      <ol class="timeline-list">
+        <li class="timeline-item glass">
+          <span class="tl-dot red"></span>
+          <div class="tl-content">
+            <div class="tl-top">
+              <time>2025 · 11 · 13</time>
+              <span class="tl-badge" id="tlCount0">第 0 天</span>
+            </div>
+            <p class="tl-title">第一次偏向你</p>
+            <p class="tl-desc">从这一天开始，时间第一次悄悄偏向了 UU。</p>
+          </div>
+        </li>
+        <li class="timeline-item glass">
+          <span class="tl-dot gold"></span>
+          <div class="tl-content">
+            <div class="tl-top">
+              <time>2026 · 05 · 01</time>
+              <span class="tl-badge" id="tlCount1">第 0 天</span>
+            </div>
+            <p class="tl-title">听见你的回音</p>
+            <p class="tl-desc">Y 把心意递出去，终于听见 U 的回应。</p>
+          </div>
+        </li>
+        <li class="timeline-item glass">
+          <span class="tl-dot green"></span>
+          <div class="tl-content">
+            <div class="tl-top">
+              <time>2026 · 05 · 23</time>
+              <span class="tl-badge" id="tlCount2">第 0 天</span>
+            </div>
+            <p class="tl-title">不再把喜欢藏起来</p>
+            <p class="tl-desc">表白后的每一天，都是被认真珍藏的日常。</p>
+          </div>
+        </li>
+        <li class="timeline-item glass current">
+          <span class="tl-dot star">✦</span>
+          <div class="tl-content">
+            <div class="tl-top">
+              <time>2026 · 12 · 25 — ∞</time>
+              <span class="tl-badge gold">进行中</span>
+            </div>
+            <p class="tl-title">一起走进这个圣诞夜</p>
+            <p class="tl-desc">圣诞会过去，但 Y &amp; U 的时间不会停下。</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="scene-footer compact">
+        <button class="primary-btn next-btn" data-next="3" type="button">
           <span>打开藏在树下的信</span>
           <span>💌</span>
         </button>
       </div>
     </section>
 
-    <!-- Scene 2: Wax Seal Envelope & Letter -->
-    <section class="scene" data-scene="2">
+    <!-- Scene 3: Wax Seal Envelope & Letter -->
+    <section class="scene" data-scene="3">
       <div class="scene-header">
         <p class="eyebrow">圣诞来信</p>
         <h2 class="section-title">写给你的几句悄悄话</h2>
@@ -102,15 +188,15 @@
       </div>
 
       <div class="scene-footer compact">
-        <button class="primary-btn next-btn" data-next="3" type="button">
+        <button class="primary-btn next-btn" data-next="4" type="button">
           <span>翻看三张圣诞卡片</span>
           <span>🎁</span>
         </button>
       </div>
     </section>
 
-    <!-- Scene 3: Three Flip Wish Cards -->
-    <section class="scene" data-scene="3">
+    <!-- Scene 4: Three Flip Wish Cards -->
+    <section class="scene" data-scene="4">
       <div class="scene-header">
         <p class="eyebrow">点击卡片翻面</p>
         <h2 class="section-title">送你三个圣诞小祝福</h2>
@@ -161,15 +247,15 @@
       </div>
 
       <div class="scene-footer">
-        <button class="primary-btn next-btn" data-next="4" type="button">
+        <button class="primary-btn next-btn" data-next="5" type="button">
           <span>去许一个圣诞愿望</span>
           <span>🌟</span>
         </button>
       </div>
     </section>
 
-    <!-- Scene 4: Wish Jar & Fireworks Finale -->
-    <section class="scene" data-scene="4">
+    <!-- Scene 5: Wish Jar & Fireworks Finale -->
+    <section class="scene" data-scene="5">
       <div class="scene-header">
         <p class="eyebrow">平安夜彩蛋</p>
         <h2 class="section-title">放飞你的圣诞愿望</h2>
