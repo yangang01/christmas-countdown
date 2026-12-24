@@ -139,93 +139,65 @@ document.getElementById("app").addEventListener("touchend", (e) => {
   if (dy < -62 && currentScene > 0) goToScene(currentScene - 1);
 }, { passive: true });
 
-// ===== Web Audio Music Box with Smooth Fade =====
+// ===== Background Music Controller (audio/bgm.mp3 with Smooth Fade) =====
 const musicBox = (() => {
-  let ctx = null;
-  let timer = null;
-  let isPlaying = false;
-  let step = 0;
-  let masterGain = null;
+  const audio = document.getElementById("bgmAudio");
   const btn = document.getElementById("musicBtn");
   const label = btn.querySelector(".music-label");
+  let isPlaying = false;
+  let fadeTimer = null;
+  const TARGET_VOLUME = 0.58;
 
-  const melody = [
-    [293.66, 1], [392.00, 1], [392.00, 0.5], [440.00, 0.5], [392.00, 0.5], [369.99, 0.5],
-    [329.63, 1], [329.63, 1], [329.63, 1], [440.00, 1], [440.00, 0.5], [493.88, 0.5],
-    [440.00, 0.5], [392.00, 0.5], [369.99, 1], [293.66, 1], [293.66, 1],
-    [493.88, 1], [493.88, 0.5], [523.25, 0.5], [493.88, 0.5], [440.00, 0.5],
-    [392.00, 1], [329.63, 1], [293.66, 0.5], [293.66, 0.5],
-    [329.63, 1], [440.00, 1], [369.99, 1], [392.00, 2],
-    [0, 0.9]
-  ];
-
-  function playNote(freq, durSec) {
-    if (!ctx || !masterGain || freq === 0) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const g2 = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
-    osc2.type = "triangle";
-    osc2.frequency.setValueAtTime(freq * 2, now);
-    g2.gain.value = 0.2;
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 1.5);
-
-    osc.connect(gain);
-    osc2.connect(g2);
-    g2.connect(gain);
-    gain.connect(masterGain);
-
-    osc.start(now);
-    osc2.start(now);
-    osc.stop(now + durSec * 1.55);
-    osc2.stop(now + durSec * 1.55);
-  }
-
-  function tick() {
-    if (!isPlaying) return;
-    const [freq, beats] = melody[step % melody.length];
-    const durSec = beats * 0.52;
-    playNote(freq, durSec);
-    step++;
-    timer = setTimeout(tick, durSec * 1000);
+  function fadeTo(target, pauseAtEnd = false) {
+    if (!audio) return;
+    clearInterval(fadeTimer);
+    if (target > 0) {
+      audio.play().catch(() => {
+        isPlaying = false;
+        btn.classList.remove("playing");
+        label.textContent = "SOUND";
+      });
+    }
+    fadeTimer = setInterval(() => {
+      const diff = target - audio.volume;
+      if (Math.abs(diff) < 0.025) {
+        audio.volume = target;
+        clearInterval(fadeTimer);
+        if (pauseAtEnd && target === 0) audio.pause();
+        return;
+      }
+      audio.volume = Math.max(0, Math.min(1, audio.volume + Math.sign(diff) * 0.025));
+    }, 45);
   }
 
   function start() {
-    if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      ctx = new AudioCtx();
-      masterGain = ctx.createGain();
-      masterGain.gain.value = 0.001;
-      masterGain.connect(ctx.destination);
-    }
-    if (ctx.state === "suspended") ctx.resume();
-    if (isPlaying) return;
+    if (!audio || isPlaying) return;
     isPlaying = true;
     btn.classList.add("playing");
     label.textContent = "ON";
-    masterGain.gain.cancelScheduledValues(ctx.currentTime);
-    masterGain.gain.setValueAtTime(masterGain.gain.value, ctx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 1.4);
-    tick();
+    audio.volume = Math.min(audio.volume || 0, 0.02);
+    fadeTo(TARGET_VOLUME);
   }
 
   function stop() {
-    if (!isPlaying) return;
+    if (!audio || !isPlaying) return;
     isPlaying = false;
-    clearTimeout(timer);
     btn.classList.remove("playing");
     label.textContent = "SOUND";
+    fadeTo(0, true);
   }
 
   btn.addEventListener("click", () => (isPlaying ? stop() : start()));
+
+  document.addEventListener("visibilitychange", () => {
+    if (!audio) return;
+    if (document.hidden) {
+      audio.pause();
+    } else if (isPlaying) {
+      audio.play().catch(() => {});
+    }
+  });
+
   return { start, stop };
 })();
 
