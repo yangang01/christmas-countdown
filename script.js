@@ -7,6 +7,7 @@ const CHRISTMAS_CONFIG = {
   myName: "YG",
   dateLabel: "2026年12月24日 · 平安夜",
   milestones: [
+    { date: "2025-03-10", prefix: "初见第 " }, // 第一次出现在我的视线里
     { date: "2025-11-13", prefix: "喜欢第 " }, // 喜欢你的开始
     { date: "2026-05-01", prefix: "回音第 " }, // 收到回音的日子
     { date: "2026-05-23", prefix: "表白第 " }  // 正式表白的日子
@@ -50,7 +51,7 @@ function parseLocalMidnight(dateStr) {
 let christmasBurstDone = false;
 function updateLiveClocks() {
   const now = new Date();
-  const start = parseLocalMidnight(CHRISTMAS_CONFIG.milestones[0].date);
+  const start = parseLocalMidnight(CHRISTMAS_CONFIG.milestones[1].date);
   const totalSec = Math.floor(Math.max(0, now - start) / 1000);
   const days = Math.floor(totalSec / 86400);
   const hours = Math.floor((totalSec % 86400) / 3600);

@@ -568,7 +568,7 @@ body[data-scene="0"] .moonbeam {
   width: min(100%, 336px);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 13px;
   padding-left: 20px;
 }
 
@@ -595,6 +595,7 @@ body[data-scene="0"] .moonbeam {
   border-radius: 50%;
 }
 
+.c-dot.ivory { background: #faecd0; box-shadow: 0 0 12px rgba(250, 236, 208, 0.85); }
 .c-dot.ruby { background: var(--ruby-glow); box-shadow: 0 0 12px var(--ruby-glow); }
 .c-dot.gold { background: var(--gold); box-shadow: 0 0 12px var(--gold); }
 .c-dot.pine { background: #64b493; box-shadow: 0 0 12px #64b493; }
