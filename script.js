@@ -25,10 +25,10 @@ const CHRISTMAS_CONFIG = {
     "也愿我的以后，一直有你。"
   ],
   treeWishes: [
-    "冬夜很长，雪只落向你。",
+    "还没等到的雪，今晚先在屏幕里落给你。",
     "你的笑容比树顶的星更亮。",
     "愿你自由、明朗、岁岁平安。",
-    "能把这个冬天交给你，往后的雪也一起看。",
+    "能把这个冬天交给你，等初雪落下也一起看。",
     "今天圣诞，往后都算我们。"
   ]
 };
@@ -811,7 +811,7 @@ saveTicketBtn.addEventListener("click", () => {
 
   ctx.fillStyle = "#faecd0";
   ctx.font = "400 32px Georgia, serif";
-  const wish = ticketWishText.textContent || "愿这个冬天漫长而温暖，往后的雪，我们一起看。";
+  const wish = ticketWishText.textContent || "愿这个冬天安稳而温暖，等真正落雪的那天，我们一起看。";
   wrapText(ctx, wish, 78, 370, 800, 48);
 
   ctx.strokeStyle = "rgba(230, 198, 135, 0.28)";
@@ -838,7 +838,7 @@ saveTicketBtn.addEventListener("click", () => {
   link.href = c.toDataURL("image/png");
   link.click();
 
-  document.getElementById("saveHint").textContent = "高清票根已导出（微信内也可直接截图留念）";
+  document.getElementById("saveHint").textContent = "高清票根已导出，也可直接截图留念";
 });
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
