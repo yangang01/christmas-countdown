@@ -7,9 +7,9 @@ const CHRISTMAS_CONFIG = {
   myName: "YG",
   dateLabel: "2026年12月24日 · 平安夜",
   milestones: [
-    "2025-11-13", // 那天雪还没落，心里已经先有了季节。
-    "2026-05-01", // 后来所有普通的风，都有了你的名字。
-    "2026-05-23"  // 不再只是悄悄喜欢，是认真走向你。
+    { date: "2025-11-13", prefix: "喜欢第 " }, // 喜欢你的开始
+    { date: "2026-05-01", prefix: "回音第 " }, // 收到回音的日子
+    { date: "2026-05-23", prefix: "表白第 " }  // 正式表白的日子
   ],
   letterLines: [
     "这一年其实没做什么了不起的事，",
@@ -18,7 +18,7 @@ const CHRISTMAS_CONFIG = {
     "",
     "外面在降温，街灯在亮起，",
     "我不需要圣诞老人再送什么礼物了——",
-    "能把 2026 年的最后一个冬天交给你，就已经很好。",
+    "能把 2026 年的这个冬天交给你，就已经很好。",
     "",
     "圣诞快乐。",
     "愿你永远自由、明朗，",
@@ -28,7 +28,7 @@ const CHRISTMAS_CONFIG = {
     "冬夜很长，雪只落向你。",
     "你的笑容比树顶的星更亮。",
     "愿你自由、明朗、岁岁平安。",
-    "能把最后一个冬天交给你，就已经很好。",
+    "能把这个冬天交给你，往后的雪也一起看。",
     "今天圣诞，往后都算我们。"
   ]
 };
@@ -50,7 +50,7 @@ function parseLocalMidnight(dateStr) {
 let christmasBurstDone = false;
 function updateLiveClocks() {
   const now = new Date();
-  const start = parseLocalMidnight(CHRISTMAS_CONFIG.milestones[0]);
+  const start = parseLocalMidnight(CHRISTMAS_CONFIG.milestones[0].date);
   const totalSec = Math.floor(Math.max(0, now - start) / 1000);
   const days = Math.floor(totalSec / 86400);
   const hours = Math.floor((totalSec % 86400) / 3600);
@@ -71,8 +71,8 @@ function updateLiveClocks() {
   CHRISTMAS_CONFIG.milestones.forEach((m, idx) => {
     const el = document.getElementById(`tlCount${idx}`);
     if (!el) return;
-    const d = Math.floor((now - parseLocalMidnight(m)) / 86400000);
-    el.textContent = d >= 0 ? `第 ${d} 天` : `还有 ${Math.abs(d)} 天`;
+    const d = Math.floor((now - parseLocalMidnight(m.date)) / 86400000);
+    el.textContent = d >= 0 ? `${m.prefix}${d} 天` : `还有 ${Math.abs(d)} 天`;
   });
 
   const year = now.getFullYear();
